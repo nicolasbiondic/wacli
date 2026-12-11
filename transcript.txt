@@ -1,0 +1,27 @@
+$ wacli version   # built from openclaw/wacli PR branch at 0be9f37, stock whatsmeow pin
+0.28.0
+binary sha256 9abe968f98713a793225185829460236a1bc8473deed98e6c996c037ac8a2976
+
+$ wacli --events auth --phone <masked> --idle-exit 60s   # fresh temporary companion, WhatsApp Business account
+# pair_code, connection and warning events omitted; history_sync events verbatim except the phone-free envelope
+{"event": "history_sync", "data": {"chunk_order": 1, "conversations": 30, "progress": 100, "sync_type": "INITIAL_BOOTSTRAP"}, "ts": 1797025921773}   # 2026-12-11T21:52:01.773Z
+{"event": "history_sync", "data": {"conversations": 5, "sync_type": "NON_BLOCKING_DATA"}, "ts": 1797025923825}   # 2026-12-11T21:52:03.825Z
+{"event": "history_sync", "data": {"chunk_order": 1, "conversations": 0, "sync_type": "INITIAL_STATUS_V3"}, "ts": 1797025924233}   # 2026-12-11T21:52:04.233Z
+{"event": "history_sync", "data": {"chunk_order": 1, "conversations": 0, "sync_type": "PUSH_NAME"}, "ts": 1797025928491}   # 2026-12-11T21:52:08.491Z
+{"event": "history_sync", "data": {"chunk_order": 1, "conversations": 2, "progress": 40, "sync_type": "RECENT"}, "ts": 1797025933305}   # 2026-12-11T21:52:13.305Z
+{"event": "history_sync", "data": {"chunk_order": 2, "conversations": 21, "progress": 100, "sync_type": "RECENT"}, "ts": 1797025950975}   # 2026-12-11T21:52:30.975Z
+
+$ wacli --events sync --follow   # started and stopped three times, about 2 minutes each, same companion
+{"event": "connected", "ts": 1797026164824}   # 2026-12-11T21:56:04.824Z
+{"event": "offline_sync_completed", "data": {"count": 0}, "ts": 1797026164903}   # 2026-12-11T21:56:04.903Z
+{"event": "stopping", "data": {"messages_synced": 1}, "ts": 1797026283833}   # 2026-12-11T21:58:03.833Z
+{"event": "connected", "ts": 1797026285403}   # 2026-12-11T21:58:05.403Z
+{"event": "offline_sync_completed", "data": {"count": 0}, "ts": 1797026285412}   # 2026-12-11T21:58:05.412Z
+{"event": "stopping", "data": {"messages_synced": 0}, "ts": 1797026404578}   # 2026-12-11T22:00:04.578Z
+{"event": "connected", "ts": 1797026406662}   # 2026-12-11T22:00:06.662Z
+{"event": "offline_sync_completed", "data": {"count": 0}, "ts": 1797026406745}   # 2026-12-11T22:00:06.745Z
+{"event": "stopping", "data": {"messages_synced": 1}, "ts": 1797026525388}   # 2026-12-11T22:02:05.388Z
+# summary: 3 connects, 0 history_sync events after the initial pairing
+
+$ wacli auth logout   # companion unlinked, local store deleted
+Logged out.
