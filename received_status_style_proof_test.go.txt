@@ -1,0 +1,36 @@
+package wa_test
+
+import (
+ "context"
+ "os"
+ "path/filepath"
+ "testing"
+ "time"
+
+ "github.com/openclaw/wacli/internal/wa"
+ "go.mau.fi/whatsmeow/proto/waE2E"
+ "go.mau.fi/whatsmeow/types"
+ "google.golang.org/protobuf/proto"
+)
+
+// Not part of the PR. Copy into internal/wa and set STATUS_PROOF_DIR to an empty directory.
+// One encrypted text status goes from a loopback server to a real whatsmeow client, and wacli stores it.
+func TestStatusStyleLoopback(t *testing.T) {
+ dir := os.Getenv("STATUS_PROOF_DIR")
+ if dir == "" {
+  t.Skip("STATUS_PROOF_DIR not set")
+ }
+ fixture := newTransportFixture(t)
+ wa.PairedSessionStoreAt(t, filepath.Join(dir, "session.db"))
+ poster := types.NewJID("5550100", types.DefaultUserServer)
+ fixture.sync(t, dir, func(ctx context.Context, s transportSync) error {
+  node := newTransportPayloadSender(t, t.Context(), s.device, poster)("STATUS1", types.StatusBroadcastJID, time.Date(2023, 11, 14, 22, 0, 0, 0, time.UTC), "",
+   &waE2E.Message{ExtendedTextMessage: &waE2E.ExtendedTextMessage{
+    Text: proto.String("two for one until Sunday"), BackgroundArgb: proto.Uint32(0xFF7ACBA5), Font: waE2E.ExtendedTextMessage_SYSTEM_BOLD.Enum(),
+   }})
+  node.Attrs["from"], node.Attrs["participant"] = types.StatusBroadcastJID, poster
+  delete(node.Attrs, "recipient")
+  s.deliver(t, ctx, "STATUS1", node)
+  return nil
+ })
+}
