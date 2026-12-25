@@ -1,0 +1,26 @@
+No WhatsApp account. A loopback server sends two encrypted text statuses to a real whatsmeow client and App.Sync stores them:
+one from a contact (from_me 0) and one from the paired account's own phone (from_me 1).
+$ (cd internal/wa && STATUS_PROOF_DIR=store go test -tags sqlite_fts5 . -run TestStatusStyleLoopback -count=1)   # v0.31.0, 4172f54
+ok github.com/openclaw/wacli/internal/wa
+SELECT from_me, text, background_color, font FROM status_messages ORDER BY from_me:
+0 | two for one until Sunday | NULL | 0
+1 | closed on Monday | NULL | 0
+
+$ (cd internal/wa && STATUS_PROOF_DIR=store go test -tags sqlite_fts5 . -run TestStatusStyleLoopback -count=1)   # this branch, c5124d8
+ok github.com/openclaw/wacli/internal/wa
+SELECT from_me, text, background_color, font FROM status_messages ORDER BY from_me:
+0 | two for one until Sunday | #FF7ACBA5 | 6
+1 | closed on Monday | #FF243640 | 8
+
+$ python3 counts.py   # five live accounts, read-only; v0.28.0 plus our patches, saving both fields since 2026-12-09
+  SELECT count(*), count(background_color), count(CASE WHEN font <> 0 THEN 1 END)
+    FROM status_messages
+   WHERE from_me = 0 AND coalesce(media_type, '') = '' AND coalesce(text, '') <> '' AND ts < / >= strftime('%s', '2026-12-09 05:00:00')
+           before Dec 9            since Dec 9
+account    total  color  font<>0   total  color  font<>0
+A              1      0        0       2      2        1
+B              1      0        0       1      1        0
+C              1      0        0       0      0        0
+D              6      0        0       5      5        1
+E              2      0        0       1      1        0
+all           11      0        0       9      9        2

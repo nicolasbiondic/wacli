@@ -1,0 +1,103 @@
+package wa_test
+
+import (
+ "context"
+ "os"
+ "path/filepath"
+ "testing"
+ "time"
+
+ "github.com/openclaw/wacli/internal/wa"
+ "go.mau.fi/libsignal/groups"
+ "go.mau.fi/libsignal/groups/state/record"
+ "go.mau.fi/libsignal/protocol"
+ waBinary "go.mau.fi/whatsmeow/binary"
+ "go.mau.fi/whatsmeow/proto/waE2E"
+ waStore "go.mau.fi/whatsmeow/store"
+ "go.mau.fi/whatsmeow/types"
+ "google.golang.org/protobuf/proto"
+)
+
+// Not part of the PR. Copy into internal/wa and set STATUS_PROOF_DIR to an empty directory.
+//
+// A loopback server sends two encrypted text statuses to a real whatsmeow client, and App.Sync
+// stores them: one from a contact and one from the paired account's own phone (its device 0).
+// Each carries its sender key in a pkmsg and the status itself in a skmsg.
+func TestStatusStyleLoopback(t *testing.T) {
+ dir := os.Getenv("STATUS_PROOF_DIR")
+ if dir == "" {
+  t.Skip("STATUS_PROOF_DIR not set")
+ }
+ fixture := newTransportFixture(t)
+ wa.PairedSessionStoreAt(t, filepath.Join(dir, "session.db"))
+ fixture.sync(t, dir, func(ctx context.Context, s transportSync) error {
+  for _, status := range []struct {
+   id, text   string
+   from       types.JID
+   background uint32
+   font       waE2E.ExtendedTextMessage_FontType
+  }{
+   {"CONTACT", "two for one until Sunday", types.NewJID("5550100", types.DefaultUserServer), 0xFF7ACBA5, waE2E.ExtendedTextMessage_SYSTEM_BOLD},
+   {"OWNPHONE", "closed on Monday", s.device.ID.ToNonAD(), 0xFF243640, waE2E.ExtendedTextMessage_CALISTOGA_REGULAR},
+  } {
+   node := phoneStatus(t, s.device, status.id, status.from, &waE2E.Message{ExtendedTextMessage: &waE2E.ExtendedTextMessage{
+    Text: proto.String(status.text), BackgroundArgb: proto.Uint32(status.background), Font: status.font.Enum(),
+   }})
+   if err := s.peer.write(ctx, node); err != nil {
+    t.Fatal(err)
+   }
+   for got := ""; got != status.id; {
+    select {
+    case got = <-s.receipts:
+    case <-ctx.Done():
+     t.Fatalf("waiting for receipt %s: %v", status.id, ctx.Err())
+    }
+   }
+  }
+  return nil
+ })
+}
+
+func phoneStatus(t *testing.T, receiver *waStore.Device, id string, from types.JID, message *waE2E.Message) waBinary.Node {
+ t.Helper()
+ group := types.StatusBroadcastJID.String()
+ keys := statusSenderKeys{}
+ builder := groups.NewGroupSessionBuilder(keys, waStore.SignalProtobufSerializer)
+ name := protocol.NewSenderKeyName(group, from.SignalAddress())
+ distribution, err := builder.Create(t.Context(), name)
+ if err != nil {
+  t.Fatal(err)
+ }
+ node := newTransportPayloadSender(t, t.Context(), receiver, from)(id, types.StatusBroadcastJID, time.Date(2023, 11, 14, 22, 0, 0, 0, time.UTC), "",
+  &waE2E.Message{SenderKeyDistributionMessage: &waE2E.SenderKeyDistributionMessage{
+   GroupID: proto.String(group), AxolotlSenderKeyDistributionMessage: distribution.Serialize(),
+  }})
+ plain, err := proto.Marshal(message)
+ if err != nil {
+  t.Fatal(err)
+ }
+ encrypted, err := groups.NewGroupCipher(builder, name, keys).Encrypt(t.Context(), append(plain, 1))
+ if err != nil {
+  t.Fatal(err)
+ }
+ node.Attrs["from"], node.Attrs["participant"] = types.StatusBroadcastJID, from
+ delete(node.Attrs, "recipient")
+ node.Content = append(node.Content.([]waBinary.Node), waBinary.Node{
+  Tag: "enc", Attrs: waBinary.Attrs{"v": "2", "type": "skmsg"}, Content: encrypted.SignedSerialize(),
+ })
+ return node
+}
+
+type statusSenderKeys map[string]*record.SenderKey
+
+func (s statusSenderKeys) StoreSenderKey(_ context.Context, name *protocol.SenderKeyName, key *record.SenderKey) error {
+ s[name.GroupID()+name.Sender().String()] = key
+ return nil
+}
+
+func (s statusSenderKeys) LoadSenderKey(_ context.Context, name *protocol.SenderKeyName) (*record.SenderKey, error) {
+ if key := s[name.GroupID()+name.Sender().String()]; key != nil {
+  return key, nil
+ }
+ return record.NewSenderKey(waStore.SignalProtobufSerializer.SenderKeyRecord, waStore.SignalProtobufSerializer.SenderKeyState), nil
+}
