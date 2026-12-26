@@ -1,0 +1,135 @@
+$ wacli --store DIR --json sync --once --idle-exit 8s   # 01:03:32Z
+warning: sync storage is uncapped; use --max-messages or --max-db-size to bound local history growth
+
+Connected.
+
+Replaying offline backlog: 2 message(s), 4 event(s) total.
+
+Offline backlog replayed (3 event(s)).
+
+Idle for 8s, exiting.
+{"success":true,"data":{"messages_stored":2,"synced":true},"error":null}
+exit=0 in 10844 ms
+$ wacli --store DIR --json --timeout 60s chats delete --chat B --through 2026-12-26T01:03:31Z   # 01:04:22Z
+{"success":false,"data":null,"error":"newer_messages: 1 stored message(s) in B@s.whatsapp.net came or were edited later than 2026-12-26T01:03:31Z, the newest at 2026-12-26T01:04:17Z; nothing was deleted, so read them before choosing a later time"}
+exit=1 in 1569 ms
+$ wacli --store DIR --json sync --once --idle-exit 8s   # 01:04:23Z
+warning: sync storage is uncapped; use --max-messages or --max-db-size to bound local history growth
+
+Connected.
+
+Offline backlog replayed (0 event(s)).
+
+Idle for 8s, exiting.
+{"success":true,"data":{"messages_stored":0,"synced":true},"error":null}
+exit=0 in 9549 ms
+$ wacli --store DIR --json --timeout 60s chats delete --chat B --through 2026-12-26T01:04:17Z   # 01:04:45Z
+{"success":false,"data":null,"error":"newer_messages: 1 stored message(s) in B@s.whatsapp.net came or were edited later than 2026-12-26T01:04:17Z, the newest at 2026-12-26T01:04:41Z; nothing was deleted, so read them before choosing a later time"}
+exit=1 in 2755 ms
+$ wacli --store DIR --json sync --once --idle-exit 8s   # 01:04:48Z
+warning: sync storage is uncapped; use --max-messages or --max-db-size to bound local history growth
+
+Connected.
+
+Offline backlog replayed (0 event(s)).
+
+Idle for 8s, exiting.
+{"success":true,"data":{"messages_stored":0,"synced":true},"error":null}
+exit=0 in 11207 ms
+$ wacli --store DIR --json --timeout 60s chats delete --chat B --through 2026-12-26T01:04:41Z   # 01:05:06Z
+{"success":false,"data":null,"error":"newer_messages: 1 stored message(s) in B@s.whatsapp.net came or were edited later than 2026-12-26T01:04:41Z, the newest at 2026-12-26T01:05:02Z; nothing was deleted, so read them before choosing a later time"}
+exit=1 in 2316 ms
+$ wacli --store DIR --json sync --once --idle-exit 8s   # 01:05:08Z
+warning: sync storage is uncapped; use --max-messages or --max-db-size to bound local history growth
+
+Connected.
+
+Offline backlog replayed (0 event(s)).
+
+Idle for 8s, exiting.
+{"success":true,"data":{"messages_stored":0,"synced":true},"error":null}
+exit=0 in 10860 ms
+$ wacli --store DIR --json --timeout 60s chats delete --chat B --through 2026-12-26T01:05:02Z   # 01:05:26Z
+{"success":false,"data":null,"error":"newer_messages: 1 stored message(s) in B@s.whatsapp.net came or were edited later than 2026-12-26T01:05:02Z, the newest at 2026-12-26T01:05:22Z; nothing was deleted, so read them before choosing a later time"}
+exit=1 in 1391 ms
+$ wacli --store DIR --json sync --once --idle-exit 8s   # 01:05:28Z
+warning: sync storage is uncapped; use --max-messages or --max-db-size to bound local history growth
+
+Connected.
+
+Offline backlog replayed (0 event(s)).
+
+Idle for 8s, exiting.
+{"success":true,"data":{"messages_stored":0,"synced":true},"error":null}
+exit=0 in 10702 ms
+$ wacli --store DIR --json --timeout 60s chats delete --chat B --through 2026-12-26T01:05:22Z   # 01:05:46Z
+{"success":false,"data":null,"error":"newer_messages: 1 stored message(s) in B@s.whatsapp.net came or were edited later than 2026-12-26T01:05:22Z, the newest at 2026-12-26T01:05:41Z; nothing was deleted, so read them before choosing a later time"}
+exit=1 in 1576 ms
+$ wacli --store DIR --json sync --once --idle-exit 8s   # 01:05:47Z
+warning: sync storage is uncapped; use --max-messages or --max-db-size to bound local history growth
+
+Connected.
+
+Offline backlog replayed (0 event(s)).
+
+Idle for 8s, exiting.
+{"success":true,"data":{"messages_stored":0,"synced":true},"error":null}
+exit=0 in 9564 ms
+$ wacli --store DIR --json --timeout 60s chats delete --chat B --through 2026-12-26T01:05:41Z   # 01:06:04Z
+{"success":false,"data":null,"error":"newer_messages: 1 stored message(s) in B@s.whatsapp.net came or were edited later than 2026-12-26T01:05:41Z, the newest at 2026-12-26T01:06:00Z; nothing was deleted, so read them before choosing a later time"}
+exit=1 in 1586 ms
+$ wacli --store DIR --json sync --once --idle-exit 8s   # 01:06:06Z
+warning: sync storage is uncapped; use --max-messages or --max-db-size to bound local history growth
+
+Connected.
+
+Offline backlog replayed (0 event(s)).
+
+Idle for 8s, exiting.
+{"success":true,"data":{"messages_stored":0,"synced":true},"error":null}
+exit=0 in 9441 ms
+$ wacli --store DIR --json sync --once --idle-exit 8s   # 01:06:34Z
+warning: sync storage is uncapped; use --max-messages or --max-db-size to bound local history growth
+
+Connected.
+
+Replaying offline backlog: 2 message(s), 3 event(s) total.
+
+Offline backlog replayed (2 event(s)).
+
+Idle for 8s, exiting.
+{"success":true,"data":{"messages_stored":2,"synced":true},"error":null}
+exit=0 in 9678 ms
+$ cp DIR/wacli.db before.db   # 01:06:44Z
+$ wacli --store DIR --json sync --once --idle-exit 8s   # 01:06:50Z
+warning: sync storage is uncapped; use --max-messages or --max-db-size to bound local history growth
+
+Connected.
+
+Replaying offline backlog: 1 message(s), 2 event(s) total.
+
+Offline backlog replayed (1 event(s)).
+
+Idle for 8s, exiting.
+{"success":true,"data":{"messages_stored":1,"synced":true},"error":null}
+exit=0 in 10106 ms
+$ cp before.db DIR/wacli.db   # 01:07:00Z (session.db untouched)
+$ wacli --store DIR --json sync --once --idle-exit 8s   # 04:21:19Z
+warning: sync storage is uncapped; use --max-messages or --max-db-size to bound local history growth
+
+Connected.
+
+Replaying offline backlog: 31 message(s), 67 event(s) total.
+
+Synced 25 messages...
+Offline backlog replayed (66 event(s)).
+
+Idle for 8s, exiting.
+{"success":true,"data":{"messages_stored":31,"synced":true},"error":null}
+exit=0 in 12928 ms
+# 04:21 to 04:40: the same device ran the measurements for #684, then wacli.db was put back to its 04:21 copy
+$ wacli --store DIR --json --timeout 60s chats delete --chat B --through 2026-12-26T01:06:31Z   # 04:40:10Z
+{"success":true,"data":{"action":"delete","chat":"B@s.whatsapp.net","code":"deleted","deleted_through":"2026-12-26T01:06:31Z","last_message_id":"<ID of old 4>","ok":true},"error":null}
+exit=0 in 1861 ms
+$ wacli --store DIR --read-only --json messages list --chat B --limit 50 | jq '(.data.messages // .data) | length'   # 15:14:10Z
+18

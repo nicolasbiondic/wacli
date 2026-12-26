@@ -1,0 +1,126 @@
+# What the phone returned for the chat. The delete was accepted at 04:40:12Z on 2026-12-26.
+
+-- just before the delete
+exit=0 "messages_added":19 "responses_seen":1 04:40:10Z
+  01:03:25Z old 1
+  01:03:31Z old 2
+  01:04:17Z new 1
+  01:04:41Z new 2
+  01:05:02Z new 3
+  01:05:22Z new 4
+  01:05:41Z new 5
+  01:06:00Z new 6
+  01:06:26Z old 3
+  01:06:31Z old 4
+  01:06:46Z new 7
+  other rows in the chat: 8
+
+-- 33 s after
+exit=0 "messages_added":19 "responses_seen":1 04:40:45Z
+  01:03:25Z old 1
+  01:03:31Z old 2
+  01:04:17Z new 1
+  01:04:41Z new 2
+  01:05:02Z new 3
+  01:05:22Z new 4
+  01:05:41Z new 5
+  01:06:00Z new 6
+  01:06:26Z old 3
+  01:06:31Z old 4
+  01:06:46Z new 7
+  other rows in the chat: 8
+
+-- 1 min after
+exit=0 "messages_added":19 "responses_seen":1 04:41:15Z
+  01:03:25Z old 1
+  01:03:31Z old 2
+  01:04:17Z new 1
+  01:04:41Z new 2
+  01:05:02Z new 3
+  01:05:22Z new 4
+  01:05:41Z new 5
+  01:06:00Z new 6
+  01:06:26Z old 3
+  01:06:31Z old 4
+  01:06:46Z new 7
+  other rows in the chat: 8
+
+-- 3 min after
+exit=0 "messages_added":19 "responses_seen":1 04:43:11Z
+  01:03:25Z old 1
+  01:03:31Z old 2
+  01:04:17Z new 1
+  01:04:41Z new 2
+  01:05:02Z new 3
+  01:05:22Z new 4
+  01:05:41Z new 5
+  01:06:00Z new 6
+  01:06:26Z old 3
+  01:06:31Z old 4
+  01:06:46Z new 7
+  other rows in the chat: 8
+
+-- 6 min after
+exit=0 "messages_added":19 "responses_seen":1 04:45:56Z
+  01:03:25Z old 1
+  01:03:31Z old 2
+  01:04:17Z new 1
+  01:04:41Z new 2
+  01:05:02Z new 3
+  01:05:22Z new 4
+  01:05:41Z new 5
+  01:06:00Z new 6
+  01:06:26Z old 3
+  01:06:31Z old 4
+  01:06:46Z new 7
+  other rows in the chat: 8
+
+-- 13 min after
+exit=0 "messages_added":19 "responses_seen":1 04:53:26Z
+  01:03:25Z old 1
+  01:03:31Z old 2
+  01:04:17Z new 1
+  01:04:41Z new 2
+  01:05:02Z new 3
+  01:05:22Z new 4
+  01:05:41Z new 5
+  01:06:00Z new 6
+  01:06:26Z old 3
+  01:06:31Z old 4
+  01:06:46Z new 7
+  other rows in the chat: 8
+
+-- 10 h 20 min after
+exit=0 "messages_added":23 "responses_seen":1 15:00:34Z
+  01:06:46Z new 7
+  other rows in the chat: 1
+
+-- 10 h 21 min after, also listing the other row
+exit=0 "messages_added":2 "responses_seen":1 15:01:27Z
+  2026-10-14 17:34:20Z (message)
+  01:06:46Z new 7
+  other rows in the chat: 1
+
+-- 10 h 23 min after, with a build that logs the stub type of history rows without content; only its log was kept, so it is not in the count of the README
+15:03:06.682Z history row stub_type=E2E_ENCRYPTED has_content=false from_me=false at=2026-10-14T17:34:20Z
+
+-- 10 h 24 min after, with the first English version of phone-history.sh
+exit=0 "messages_added":2 "responses_seen":1 15:04:22Z
+  01:06:46Z new 7
+  other rows in the chat: 1
+
+-- 10 h 25 min after, same script, with the build that logs the stub type
+exit=0 "messages_added":2 "responses_seen":1 15:05:21Z
+  01:06:46Z new 7
+  other rows in the chat: 1
+15:05:16.641Z history row stub_type=E2E_ENCRYPTED has_content=false from_me=false at=2026-10-14T17:34:20Z
+
+-- 10 h 32 min after, with phone-history.sh as published but for its restore message
+exit=0 "messages_added":2 "responses_seen":1 15:12:07Z
+  01:06:46Z new 7
+  other rows in the chat: 1
+
+-- 10 h 35 min after, with phone-history.sh exactly as published here
+exit=0 "messages_added":2 "responses_seen":1 15:15:34Z
+  01:06:46Z new 7
+  other rows in the chat: 1

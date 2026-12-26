@@ -1,0 +1,62 @@
+# phone-history.sh, for bash, python3 and flock.
+# Asks the phone which messages it still has in a chat, without looking at its screen.
+# Sends one on-demand history request from a made-up anchor dated now, on a wacli.db
+# without the chat's rows: what arrives is what the phone keeps.
+# It changes wacli.db and puts a snapshot back on exit, so anything other chats store
+# meanwhile is lost. If it dies halfway, the snapshot stays in ../phone-history-XXXXXX.
+# Only for a throwaway linked device.
+#
+#   bash phone-history.sh WACLI STORE CHAT_JID [COUNT] [REGEX]
+#
+# Prints the texts that match REGEX in full (the test messages) and counts the rest.
+set -euo pipefail
+umask 077
+[[ $# -ge 3 ]] || { sed -n '2,11p' "$0" >&2; exit 2; }
+BIN=$(realpath -e -- "$1"); S=$(realpath -e -- "$2"); CHAT=$3; N=${4:-50}; RE=${5:-(old|new) [0-9]+}
+PY=${PYTHON:-python3}
+for v in ${!WACLI_@}; do unset "$v"; done
+[[ -s $S/session.db && -s $S/wacli.db ]] || { echo 'STORE needs session.db and wacli.db' >&2; exit 2; }
+flock -n "$S/LOCK" true || { echo 'another wacli is using the store' >&2; exit 1; }
+[[ ! -s $S/wacli.db-wal ]] || { echo 'wacli.db-wal is not empty' >&2; exit 1; }
+T=$(mktemp -d "$S/../phone-history-XXXXXX")
+cp -- "$S/wacli.db" "$T/original.db"
+echo "snapshot: $T/original.db" >&2
+put_back() {
+    if cp -- "$T/original.db" "$S/wacli.db.new" && rm -f -- "$S/wacli.db-wal" "$S/wacli.db-shm" &&
+        mv -T -- "$S/wacli.db.new" "$S/wacli.db"; then
+        rm -rf -- "$T"
+    else
+        echo "RESTORE FAILED: copy $T/original.db over $S/wacli.db before running wacli" >&2
+        exit 1
+    fi
+}
+trap put_back EXIT
+ANCHOR=$("$PY" - "$S/wacli.db" "$CHAT" <<'P'
+import secrets, sqlite3, sys, time
+db, chat = sys.argv[1:]
+c = sqlite3.connect(db); c.row_factory = sqlite3.Row
+f = c.execute('select * from messages where chat_jid=? and from_me=0 order by ts desc limit 1', (chat,)).fetchone()
+if f is None: sys.exit('the store has no received message in that chat')
+r = dict(f); r.pop('rowid', None)
+r['msg_id'] = '3EB0' + secrets.token_hex(9).upper(); r['ts'] = int(time.time()) + 5
+if r.get('content_ts') is not None: r['content_ts'] = r['ts']
+for k in ('text', 'display_text'): r[k] = 'anchor'
+c.execute('delete from messages where chat_jid=?', (chat,))
+k = list(r); c.execute(f"insert into messages({','.join(k)}) values({','.join('?' * len(k))})", [r[x] for x in k])
+c.commit(); c.execute('pragma wal_checkpoint(truncate)'); print(r['msg_id'])
+P
+)
+rm -f -- "$S/wacli.db-wal" "$S/wacli.db-shm"
+rc=0
+"$BIN" --store "$S" --json history backfill --chat "$CHAT" --before "$ANCHOR" --count "$N" --wait 40s > "$T/out.json" 2> "$T/out.err" || rc=$?
+echo "exit=$rc $(grep -o -E '"(responses_seen|messages_added)":[0-9]+' "$T/out.json" | tr '\n' ' ')$(date -u +%H:%M:%S)Z"
+"$PY" - "$S/wacli.db" "$CHAT" "$ANCHOR" "$RE" <<'P'
+import datetime, re, sqlite3, sys
+db, chat, anchor, pattern = sys.argv[1:]; others = 0
+q = "select ts, coalesce(text, display_text, '') from messages where chat_jid=? and msg_id<>? order by ts"
+for ts, t in sqlite3.connect(db).execute(q, (chat, anchor)):
+    if re.fullmatch(pattern, t): print(' ', datetime.datetime.fromtimestamp(ts, datetime.timezone.utc).strftime('%H:%M:%SZ'), t)
+    else: others += 1
+print('  other rows in the chat:', others)
+P
+exit "$rc"
