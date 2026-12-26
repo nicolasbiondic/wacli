@@ -1,0 +1,261 @@
+package wa_test
+
+import (
+ "bytes"
+ "compress/zlib"
+ "context"
+ "crypto/hmac"
+ "crypto/sha256"
+ "database/sql"
+ "encoding/json"
+ "fmt"
+ "net/http"
+ "net/http/httptest"
+ "os"
+ "os/exec"
+ "path/filepath"
+ "strings"
+ "testing"
+ "time"
+
+ "github.com/openclaw/wacli/internal/app"
+ "github.com/openclaw/wacli/internal/wa"
+ "go.mau.fi/whatsmeow"
+ waBinary "go.mau.fi/whatsmeow/binary"
+ "go.mau.fi/whatsmeow/proto/waCommon"
+ "go.mau.fi/whatsmeow/proto/waE2E"
+ "go.mau.fi/whatsmeow/proto/waHistorySync"
+ "go.mau.fi/whatsmeow/proto/waWeb"
+ "go.mau.fi/whatsmeow/util/cbcutil"
+ "go.mau.fi/whatsmeow/util/hkdfutil"
+ "google.golang.org/protobuf/proto"
+)
+
+// historyMedia serves one encrypted on-demand chunk, as WhatsApp's media hosts do.
+type historyMedia struct {
+ *httptest.Server
+ file      []byte
+ requested chan struct{}
+ release   chan struct{}
+}
+
+func (s *replayServer) queuePeerHistory(t *testing.T, dir string) *historyMedia {
+ t.Helper()
+ wa.PairedSessionStoreAt(t, filepath.Join(dir, "session.db"))
+ a, err := app.New(app.Options{StoreDir: dir})
+ if err != nil {
+  t.Fatal(err)
+ }
+ defer a.Close()
+ if err = a.OpenWA(); err != nil {
+  t.Fatal(err)
+ }
+ if err := a.DB().SetChatArchiveSetting(false, time.Unix(1, 0)); err != nil {
+  t.Fatal(err)
+ }
+ device := wa.RawClient(a.WA().(*wa.Client)).Store
+ own := device.ID.ToNonAD()
+ raw, err := proto.Marshal(&waHistorySync.HistorySync{
+  SyncType: waHistorySync.HistorySync_ON_DEMAND.Enum(),
+  Conversations: []*waHistorySync.Conversation{{ID: proto.String(replayChat.String()), Messages: []*waHistorySync.HistorySyncMsg{{Message: &waWeb.WebMessageInfo{
+   Key:              &waCommon.MessageKey{RemoteJID: proto.String(replayChat.String()), ID: proto.String("nested")},
+   MessageTimestamp: proto.Uint64(uint64(time.Now().Unix())),
+   Message:          &waE2E.Message{Conversation: proto.String("from history")},
+  }}}}},
+ })
+ if err != nil {
+  t.Fatal(err)
+ }
+ var plain bytes.Buffer
+ z := zlib.NewWriter(&plain)
+ if _, err = z.Write(raw); err != nil {
+  t.Fatal(err)
+ }
+ if err = z.Close(); err != nil {
+  t.Fatal(err)
+ }
+ mediaKey := bytes.Repeat([]byte{7}, 32)
+ keys := hkdfutil.SHA256(mediaKey, nil, []byte(whatsmeow.MediaHistory), 112)
+ sealed, err := cbcutil.Encrypt(keys[16:48], keys[:16], plain.Bytes())
+ if err != nil {
+  t.Fatal(err)
+ }
+ mac := hmac.New(sha256.New, keys[48:80])
+ mac.Write(keys[:16])
+ mac.Write(sealed)
+ m := &historyMedia{file: append(sealed, mac.Sum(nil)[:10]...), requested: make(chan struct{}, 8), release: make(chan struct{})}
+ m.Server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+  m.requested <- struct{}{}
+  select {
+  case <-m.release:
+   _, _ = w.Write(m.file)
+  case <-r.Context().Done():
+  }
+ }))
+ t.Cleanup(m.Close)
+ plainSum, fileSum := sha256.Sum256(plain.Bytes()), sha256.Sum256(m.file)
+ send := newTransportPayloadSender(t, t.Context(), device, own)
+ node := send("queued-history", own, time.Now(), "", &waE2E.Message{ProtocolMessage: &waE2E.ProtocolMessage{
+  Type: waE2E.ProtocolMessage_HISTORY_SYNC_NOTIFICATION.Enum(),
+  HistorySyncNotification: &waE2E.HistorySyncNotification{
+   SyncType: waE2E.HistorySyncType_ON_DEMAND.Enum(), DirectPath: proto.String("/chunk?v=1"), MediaKey: mediaKey,
+   FileSHA256: plainSum[:], FileEncSHA256: fileSum[:], FileLength: proto.Uint64(uint64(plain.Len())),
+  },
+ }})
+ node.Attrs["category"] = "peer"
+ s.pending = []waBinary.Node{node}
+ return m
+}
+
+// buildHistoryCLI is buildCLI plus media requests sent to the test server.
+func (s *replayServer) buildHistoryCLI(t *testing.T) string {
+ t.Helper()
+ dir := t.TempDir()
+ file, err := filepath.Abs("session.go")
+ if err != nil {
+  t.Fatal(err)
+ }
+ source, err := os.ReadFile(file)
+ if err != nil {
+  t.Fatal(err)
+ }
+ const init = "c.client = whatsmeow.NewClient(deviceStore, logger)"
+ if bytes.Count(source, []byte(init)) != 1 {
+  t.Fatal("client initializer changed")
+ }
+ config := fmt.Sprintf(`%s
+ whatsmeow.WACertPubKey = %#v
+ c.client.MessengerConfig = &whatsmeow.MessengerConfig{WebsocketURL:%q,BaseURL:%q}
+ c.client.EnableAutoReconnect=false
+ c.client.SetMediaHTTPClient(testMedia())`, init, whatsmeow.WACertPubKey, "ws"+strings.TrimPrefix(s.URL, "http"), s.URL)
+ media := `package wa
+
+import (
+ "net/http"
+ "os"
+ "strings"
+)
+
+type testMediaTransport struct{}
+
+func (testMediaTransport) RoundTrip(r *http.Request) (*http.Response, error) {
+ r = r.Clone(r.Context())
+ r.URL.Scheme, r.URL.Host = "http", strings.TrimPrefix(os.Getenv("TEST_MEDIA"), "http://")
+ return http.DefaultTransport.RoundTrip(r)
+}
+
+func testMedia() *http.Client { return &http.Client{Transport: testMediaTransport{}} }
+`
+ replace := map[string]string{}
+ for name, content := range map[string]string{
+  file: strings.Replace(string(source), init, config, 1),
+  filepath.Join(filepath.Dir(file), "media_fixture.go"): media,
+ } {
+  path := filepath.Join(dir, filepath.Base(name))
+  if err := os.WriteFile(path, []byte(content), 0600); err != nil {
+   t.Fatal(err)
+  }
+  replace[name] = path
+ }
+ raw, err := json.Marshal(map[string]any{"Replace": replace})
+ if err != nil {
+  t.Fatal(err)
+ }
+ overlay, binary := filepath.Join(dir, "overlay.json"), filepath.Join(dir, "wacli")
+ if err := os.WriteFile(overlay, raw, 0600); err != nil {
+  t.Fatal(err)
+ }
+ cmd := exec.CommandContext(t.Context(), "go", "build", "-overlay", overlay, "-tags", "sqlite_fts5", "-o", binary, "github.com/openclaw/wacli/cmd/wacli")
+ if output, err := cmd.CombinedOutput(); err != nil {
+  t.Fatalf("build: %v: %s", err, output)
+ }
+ return binary
+}
+
+func nestedRows(t *testing.T, dir string) int {
+ t.Helper()
+ return replayCount(t, dir, "wacli.db", "SELECT count(*) FROM messages WHERE msg_id='nested' AND text='from history'")
+}
+
+// A linked-device history notification must stay on the server until its chunk
+// is in SQLite. Every step is a separate wacli process.
+func TestPeerHistoryNotLost(t *testing.T) {
+ s := newReplayServer(t)
+ binary := s.buildHistoryCLI(t)
+ for _, mode := range []string{"standalone", "failed insert", "killed"} {
+  t.Run(mode, func(t *testing.T) {
+   dir := t.TempDir()
+   media := s.queuePeerHistory(t, dir)
+   start := func(args ...string) (*exec.Cmd, *replayAttempt, *bytes.Buffer) {
+    t.Helper()
+    attempt := s.offer(dir, 0, false)
+    ctx, cancel := context.WithTimeout(t.Context(), 20*time.Second)
+    t.Cleanup(cancel)
+    cmd := exec.CommandContext(ctx, binary, append([]string{"--store", dir, "--json", "--timeout", "15s"}, args...)...)
+    cmd.Env = append(os.Environ(), "HOME="+dir, "WACLI_CONFIG="+filepath.Join(dir, "config.json"), "TEST_MEDIA="+media.URL)
+    var output bytes.Buffer
+    cmd.Stdout, cmd.Stderr = &output, &output
+    if err := cmd.Start(); err != nil {
+     t.Fatal(err)
+    }
+    return cmd, attempt, &output
+   }
+   finish := func(cmd *exec.Cmd, attempt *replayAttempt, output *bytes.Buffer) *replayAttempt {
+    t.Helper()
+    if err := cmd.Wait(); err != nil {
+     t.Fatalf("wacli: %v: %s", err, output)
+    }
+    <-attempt.done
+    return attempt
+   }
+   syncOnce := []string{"sync", "--once", "--idle-exit", "1s"}
+   runSQL := func(stmt string) {
+    t.Helper()
+    db, err := sql.Open("sqlite3", filepath.Join(dir, "wacli.db"))
+    if err != nil {
+     t.Fatal(err)
+    }
+    defer db.Close()
+    if _, err := db.Exec(stmt); err != nil {
+     t.Fatal(err)
+    }
+   }
+   var first *replayAttempt
+   switch mode {
+   case "standalone":
+    close(media.release)
+    first = finish(start("send", "text", "--to", replayRecipient.String(), "--message", "synthetic", "--no-preview"))
+   case "failed insert":
+    close(media.release)
+    runSQL("CREATE TRIGGER reject_history BEFORE INSERT ON messages BEGIN SELECT RAISE(ABORT, 'synthetic failed insert'); END")
+    first = finish(start(syncOnce...))
+    runSQL("DROP TRIGGER reject_history")
+   case "killed":
+    cmd, attempt, _ := start(syncOnce...)
+    select {
+    case <-media.requested:
+    case <-time.After(15 * time.Second):
+     t.Fatal("the chunk was never requested")
+    }
+    if err := cmd.Process.Kill(); err != nil {
+     t.Fatal(err)
+    }
+    _ = cmd.Wait()
+    <-attempt.done
+    close(media.release)
+    first = attempt
+   }
+   if len(s.pending) != 1 || first.receipts != 0 || nestedRows(t, dir) != 0 {
+    t.Errorf("first process: server keeps %d, receipts=%d %v, rows=%d; want the notification still unconfirmed", len(s.pending), first.receipts, first.early, nestedRows(t, dir))
+   }
+   second := finish(start(syncOnce...))
+   if rows := nestedRows(t, dir); rows != 1 || second.history != 1 || second.peer != 1 || second.receipts != 2 || len(second.early) != 0 || len(s.pending) != 0 {
+    t.Errorf("next sync: rows=%d hist_sync=%d peer_msg=%d total=%d early=%v; want the chunk stored, then one of each", rows, second.history, second.peer, second.receipts, second.early)
+   }
+   third := finish(start(syncOnce...))
+   if rows := nestedRows(t, dir); rows != 1 || third.receipts != 0 {
+    t.Errorf("a later sync: rows=%d receipts=%d; want 1 and 0", rows, third.receipts)
+   }
+  })
+ }
+}

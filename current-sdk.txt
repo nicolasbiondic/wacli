@@ -1,0 +1,88 @@
+=== RUN   TestPeerHistoryNotLost
+=== RUN   TestPeerHistoryNotLost/standalone
+    peer_history_storage_test.go:249: first process: server keeps 0, receipts=1 [receipt/peer_msg queued-history rows=0 err=<nil>], rows=0; want the notification still unconfirmed
+    peer_history_storage_test.go:253: next sync: rows=0 hist_sync=0 peer_msg=0 total=0 early=[]; want the chunk stored, then one of each
+    peer_history_storage_test.go:257: a later sync: rows=0 receipts=0; want 1 and 0
+=== RUN   TestPeerHistoryNotLost/failed_insert
+    peer_history_storage_test.go:249: first process: server keeps 0, receipts=1 [receipt/peer_msg queued-history rows=0 err=<nil>], rows=0; want the notification still unconfirmed
+    peer_history_storage_test.go:253: next sync: rows=0 hist_sync=0 peer_msg=0 total=0 early=[]; want the chunk stored, then one of each
+    peer_history_storage_test.go:257: a later sync: rows=0 receipts=0; want 1 and 0
+=== RUN   TestPeerHistoryNotLost/killed
+    peer_history_storage_test.go:249: first process: server keeps 0, receipts=1 [receipt/peer_msg queued-history rows=0 err=<nil>], rows=0; want the notification still unconfirmed
+    peer_history_storage_test.go:253: next sync: rows=0 hist_sync=0 peer_msg=0 total=0 early=[]; want the chunk stored, then one of each
+    peer_history_storage_test.go:257: a later sync: rows=0 receipts=0; want 1 and 0
+--- FAIL: TestPeerHistoryNotLost (18.41s)
+    --- FAIL: TestPeerHistoryNotLost/standalone (6.14s)
+    --- FAIL: TestPeerHistoryNotLost/failed_insert (3.42s)
+    --- FAIL: TestPeerHistoryNotLost/killed (2.36s)
+=== RUN   TestPeerHistoryNotLost
+=== RUN   TestPeerHistoryNotLost/standalone
+    peer_history_storage_test.go:249: first process: server keeps 0, receipts=1 [receipt/peer_msg queued-history rows=0 err=<nil>], rows=0; want the notification still unconfirmed
+    peer_history_storage_test.go:253: next sync: rows=0 hist_sync=0 peer_msg=0 total=0 early=[]; want the chunk stored, then one of each
+    peer_history_storage_test.go:257: a later sync: rows=0 receipts=0; want 1 and 0
+=== RUN   TestPeerHistoryNotLost/failed_insert
+    peer_history_storage_test.go:249: first process: server keeps 0, receipts=1 [receipt/peer_msg queued-history rows=0 err=<nil>], rows=0; want the notification still unconfirmed
+    peer_history_storage_test.go:253: next sync: rows=0 hist_sync=0 peer_msg=0 total=0 early=[]; want the chunk stored, then one of each
+    peer_history_storage_test.go:257: a later sync: rows=0 receipts=0; want 1 and 0
+=== RUN   TestPeerHistoryNotLost/killed
+    peer_history_storage_test.go:249: first process: server keeps 0, receipts=1 [receipt/peer_msg queued-history rows=0 err=<nil>], rows=0; want the notification still unconfirmed
+    peer_history_storage_test.go:253: next sync: rows=0 hist_sync=0 peer_msg=0 total=0 early=[]; want the chunk stored, then one of each
+    peer_history_storage_test.go:257: a later sync: rows=0 receipts=0; want 1 and 0
+--- FAIL: TestPeerHistoryNotLost (19.44s)
+    --- FAIL: TestPeerHistoryNotLost/standalone (5.28s)
+    --- FAIL: TestPeerHistoryNotLost/failed_insert (4.41s)
+    --- FAIL: TestPeerHistoryNotLost/killed (3.02s)
+=== RUN   TestPeerHistoryNotLost
+=== RUN   TestPeerHistoryNotLost/standalone
+    peer_history_storage_test.go:249: first process: server keeps 0, receipts=1 [receipt/peer_msg queued-history rows=0 err=<nil>], rows=0; want the notification still unconfirmed
+    peer_history_storage_test.go:253: next sync: rows=0 hist_sync=0 peer_msg=0 total=0 early=[]; want the chunk stored, then one of each
+    peer_history_storage_test.go:257: a later sync: rows=0 receipts=0; want 1 and 0
+=== RUN   TestPeerHistoryNotLost/failed_insert
+    peer_history_storage_test.go:249: first process: server keeps 0, receipts=1 [receipt/peer_msg queued-history rows=0 err=<nil>], rows=0; want the notification still unconfirmed
+    peer_history_storage_test.go:253: next sync: rows=0 hist_sync=0 peer_msg=0 total=0 early=[]; want the chunk stored, then one of each
+    peer_history_storage_test.go:257: a later sync: rows=0 receipts=0; want 1 and 0
+=== RUN   TestPeerHistoryNotLost/killed
+    peer_history_storage_test.go:249: first process: server keeps 0, receipts=1 [receipt/peer_msg queued-history rows=0 err=<nil>], rows=0; want the notification still unconfirmed
+    peer_history_storage_test.go:253: next sync: rows=0 hist_sync=0 peer_msg=0 total=0 early=[]; want the chunk stored, then one of each
+    peer_history_storage_test.go:257: a later sync: rows=0 receipts=0; want 1 and 0
+--- FAIL: TestPeerHistoryNotLost (31.84s)
+    --- FAIL: TestPeerHistoryNotLost/standalone (18.17s)
+    --- FAIL: TestPeerHistoryNotLost/failed_insert (4.05s)
+    --- FAIL: TestPeerHistoryNotLost/killed (2.60s)
+=== RUN   TestPeerHistoryNotLost
+=== RUN   TestPeerHistoryNotLost/standalone
+    peer_history_storage_test.go:249: first process: server keeps 0, receipts=1 [receipt/peer_msg queued-history rows=0 err=<nil>], rows=0; want the notification still unconfirmed
+    peer_history_storage_test.go:253: next sync: rows=0 hist_sync=0 peer_msg=0 total=0 early=[]; want the chunk stored, then one of each
+    peer_history_storage_test.go:257: a later sync: rows=0 receipts=0; want 1 and 0
+=== RUN   TestPeerHistoryNotLost/failed_insert
+    peer_history_storage_test.go:249: first process: server keeps 0, receipts=1 [receipt/peer_msg queued-history rows=0 err=<nil>], rows=0; want the notification still unconfirmed
+    peer_history_storage_test.go:253: next sync: rows=0 hist_sync=0 peer_msg=0 total=0 early=[]; want the chunk stored, then one of each
+    peer_history_storage_test.go:257: a later sync: rows=0 receipts=0; want 1 and 0
+=== RUN   TestPeerHistoryNotLost/killed
+    peer_history_storage_test.go:249: first process: server keeps 0, receipts=1 [receipt/peer_msg queued-history rows=0 err=<nil>], rows=0; want the notification still unconfirmed
+    peer_history_storage_test.go:253: next sync: rows=0 hist_sync=0 peer_msg=0 total=0 early=[]; want the chunk stored, then one of each
+    peer_history_storage_test.go:257: a later sync: rows=0 receipts=0; want 1 and 0
+--- FAIL: TestPeerHistoryNotLost (19.59s)
+    --- FAIL: TestPeerHistoryNotLost/standalone (4.52s)
+    --- FAIL: TestPeerHistoryNotLost/failed_insert (3.73s)
+    --- FAIL: TestPeerHistoryNotLost/killed (4.76s)
+=== RUN   TestPeerHistoryNotLost
+=== RUN   TestPeerHistoryNotLost/standalone
+    peer_history_storage_test.go:249: first process: server keeps 0, receipts=1 [receipt/peer_msg queued-history rows=0 err=<nil>], rows=0; want the notification still unconfirmed
+    peer_history_storage_test.go:253: next sync: rows=0 hist_sync=0 peer_msg=0 total=0 early=[]; want the chunk stored, then one of each
+    peer_history_storage_test.go:257: a later sync: rows=0 receipts=0; want 1 and 0
+=== RUN   TestPeerHistoryNotLost/failed_insert
+    peer_history_storage_test.go:249: first process: server keeps 0, receipts=1 [receipt/peer_msg queued-history rows=0 err=<nil>], rows=0; want the notification still unconfirmed
+    peer_history_storage_test.go:253: next sync: rows=0 hist_sync=0 peer_msg=0 total=0 early=[]; want the chunk stored, then one of each
+    peer_history_storage_test.go:257: a later sync: rows=0 receipts=0; want 1 and 0
+=== RUN   TestPeerHistoryNotLost/killed
+    peer_history_storage_test.go:249: first process: server keeps 0, receipts=1 [receipt/peer_msg queued-history rows=0 err=<nil>], rows=0; want the notification still unconfirmed
+    peer_history_storage_test.go:253: next sync: rows=0 hist_sync=0 peer_msg=0 total=0 early=[]; want the chunk stored, then one of each
+    peer_history_storage_test.go:257: a later sync: rows=0 receipts=0; want 1 and 0
+--- FAIL: TestPeerHistoryNotLost (120.18s)
+    --- FAIL: TestPeerHistoryNotLost/standalone (99.34s)
+    --- FAIL: TestPeerHistoryNotLost/failed_insert (10.36s)
+    --- FAIL: TestPeerHistoryNotLost/killed (3.72s)
+FAIL
+FAIL github.com/openclaw/wacli/internal/wa 209.473s
+FAIL

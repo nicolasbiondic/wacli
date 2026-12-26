@@ -1,0 +1,36 @@
+diff --git a/internal/wa/backlog_transport_test.go b/internal/wa/backlog_transport_test.go
+index e82f301b..e446b69b 100644
+--- a/internal/wa/backlog_transport_test.go
++++ b/internal/wa/backlog_transport_test.go
+@@ -61,6 +61,7 @@ type replayAttempt struct {
+  archiveFetches []string
+  onPatch        func(*sql.DB, waBinary.Node) string
+  history        int
++ peer           int
+  sends          int
+  early          []string
+ }
+@@ -75,6 +76,10 @@ func recipientIQ(n *waBinary.Node) []waBinary.Node {
+   user := waBinary.Node{Tag: "user", Attrs: waBinary.Attrs{"jid": replayRecipient}, Content: []waBinary.Node{devices}}
+   return []waBinary.Node{{Tag: "usync", Content: []waBinary.Node{{Tag: "list", Content: []waBinary.Node{user}}}}}
+  }
++ if _, ok := n.GetOptionalChildByTag("media_conn"); ok {
++  return []waBinary.Node{{Tag: "media_conn", Attrs: waBinary.Attrs{"auth": "fixture", "ttl": 3600, "auth_ttl": 3600, "max_buckets": 1},
++   Content: []waBinary.Node{{Tag: "host", Attrs: waBinary.Attrs{"hostname": "media.invalid"}}}}}
++ }
+  if _, ok := n.GetOptionalChildByTag("key", "user"); ok {
+   identity := keys.NewKeyPair()
+   pre := identity.CreateSignedPreKey(1)
+@@ -219,8 +224,11 @@ func newReplayServer(t *testing.T) *replayServer {
+     if !strings.HasPrefix(id, "queued-") {
+      continue
+     }
+-    if n.Attrs["type"] == string(types.ReceiptTypeHistorySync) {
++    switch n.Attrs["type"] {
++    case string(types.ReceiptTypeHistorySync):
+      a.history++
++    case string(types.ReceiptTypePeerMsg):
++     a.peer++
+     }
+     target := id
+     if id == "queued-history" {
