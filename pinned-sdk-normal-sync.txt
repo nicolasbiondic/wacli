@@ -1,0 +1,25 @@
+-- history backfill, exits once the request is sent [rows in that chat: 4365]
+04:26:11.398 recv <offline_preview message=0 count=1>
+04:26:11.401 recv <offline message=<nil> count=1>
+04:26:11.759 send <message id=64e5d4 category=peer privacy_sensitive=... push_priority=high_force to=own@s.whatsapp.net type=text>
+04:26:11.870 recv <ack id=64e5d4 class=message from=own@s.whatsapp.net>
+04:26:11.870 app  e3b0c4 on-demand request accepted by the server; exiting
+   exit=0 
+-- doctor --connect (standalone) [rows in that chat: 4365]
+   exit=0 "connected":true 
+-- sync --once [rows in that chat: 4365]
+04:26:33.475 recv <offline_preview message=1 count=2>
+04:26:33.476 recv <message id=91547e category=peer from=own@lid offline=1 sts=... type=text verified_level=...>
+04:26:33.480 recv <offline message=<nil> count=2>
+04:26:33.513 send <receipt id=91547e to=own@s.whatsapp.net type=peer_msg>
+04:26:33.523 app  91547e history notification sync_type=ON_DEMAND standalone=false
+04:26:33.716 recv <ack id=91547e class=receipt from=own@s.whatsapp.net type=peer_msg>
+04:26:33.812 app  91547e history chunk stored
+04:26:33.812 send <receipt id=91547e to=own@s.whatsapp.net type=hist_sync>
+04:26:33.819 send <receipt id=91547e to=own@lid type=sender>
+04:26:34.015 recv <ack id=91547e class=receipt from=own@s.whatsapp.net type=hist_sync>
+   exit=0 "messages_stored":10 
+-- sync --once again [rows in that chat: 4375]
+04:26:45.833 recv <offline message=<nil> count=0>
+   exit=0 "messages_stored":0 
+-- end [rows in that chat: 4375]

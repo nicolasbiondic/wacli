@@ -1,0 +1,65 @@
+diff --git a/internal/app/backfill.go b/internal/app/backfill.go
+index a08e5355..8f7e6f0f 100644
+--- a/internal/app/backfill.go
++++ b/internal/app/backfill.go
+@@ -5,11 +5,13 @@ import (
+  "database/sql"
+  "errors"
+  "fmt"
++ "os"
+  "strings"
+  "sync"
+  "time"
+ 
+  "github.com/openclaw/wacli/internal/store"
++ "github.com/openclaw/wacli/internal/wa"
+  "go.mau.fi/whatsmeow/proto/waHistorySync"
+  "go.mau.fi/whatsmeow/types"
+  "go.mau.fi/whatsmeow/types/events"
+@@ -134,6 +136,10 @@ func (a *App) BackfillHistory(ctx context.Context, opts BackfillOptions) (Backfi
+   if _, err := a.wa.RequestHistorySyncOnDemand(ctx, reqInfo, opts.Count); err != nil {
+    return onDemandResponse{}, err
+   }
++  if os.Getenv("WACLI_DIAG_EXIT_AFTER_REQUEST") != "" {
++   wa.DiagNote("", "on-demand request accepted by the server; exiting")
++   os.Exit(0)
++  }
+   timer := time.NewTimer(opts.WaitPerRequest)
+   defer timer.Stop()
+   select {
+diff --git a/internal/app/sync_events.go b/internal/app/sync_events.go
+index ba5872cd..d49461b3 100644
+--- a/internal/app/sync_events.go
++++ b/internal/app/sync_events.go
+@@ -181,6 +181,7 @@ func (a *App) newSyncEventHandler(ctx context.Context, opts SyncOptions, message
+      a.emitStoreFailed(v.Info.ID, v.Info.Chat.String(), err)
+      return false
+     }
++    wa.DiagNote(v.Info.ID, "history notification sync_type=%s standalone=%t", notif.GetSyncType(), opts.standalone)
+     // Sync can also receive a late reply to a previous backfill.
+     if opts.standalone {
+      return false
+@@ -894,6 +895,7 @@ func (a *App) downloadAndHandleHistorySync(ctx context.Context, opts SyncOptions
+  if !a.handleHistorySync(ctx, opts, hs, messagesStored, lastEvent, enqueueMedia, limits...) {
+   return false
+  }
++ wa.DiagNote(evt.Info.ID, "history chunk stored")
+  // Backfill waits for the page in SQLite. A failed network receipt
+  // leaves the envelope pending without repeating the local request.
+  if onDemand && opts.afterHistorySync != nil {
+diff --git a/internal/wa/logger.go b/internal/wa/logger.go
+index 8f3563c8..d9be5794 100644
+--- a/internal/wa/logger.go
++++ b/internal/wa/logger.go
+@@ -130,6 +130,11 @@ func (l *whatsmeowLogger) Errorf(msg string, args ...any) {
+ func (l *whatsmeowLogger) Warnf(msg string, args ...any) { l.outputf("WARN", msg, args...) }
+ func (l *whatsmeowLogger) Infof(msg string, args ...any) { l.outputf("INFO", msg, args...) }
+ func (l *whatsmeowLogger) Debugf(msg string, args ...any) {
++ if len(args) == 1 {
++  if n, ok := args[0].(*waBinary.Node); ok {
++   diagNode(l.module, n)
++  }
++ }
+  // The pinned SDK emits no recovery-complete event. Its send logger
+  // sees the message ack after synchronous recovery finishes or is skipped.
+  if l.onMessageAck != nil && l.module == "Client/Send" && len(args) == 1 {

@@ -1,0 +1,123 @@
+package wa
+
+import (
+ "crypto/sha256"
+ "fmt"
+ "os"
+ "sort"
+ "strings"
+ "sync"
+ "time"
+
+ waBinary "go.mau.fi/whatsmeow/binary"
+ "go.mau.fi/whatsmeow/types"
+)
+
+// Diagnostic only, never for a release: records the receipts and acks of
+// peer-routed messages. Message IDs are hashed and accounts are never written.
+var diag = struct {
+ sync.Mutex
+ peer map[string]bool
+}{peer: map[string]bool{}}
+
+func diagID(id string) string { return fmt.Sprintf("%x", sha256.Sum256([]byte(id)))[:6] }
+
+func diagJID(v any) string {
+ s := fmt.Sprint(v)
+ jid, err := types.ParseJID(s)
+ if err != nil {
+  return "?"
+ }
+ who := "other"
+ for _, own := range strings.Split(os.Getenv("WACLI_DIAG_OWN"), ",") {
+  if own != "" && own == jid.User {
+   who = "own"
+  }
+ }
+ if jid.User == "" {
+  who = ""
+ }
+ if jid.Device != 0 {
+  who += ":dev"
+ }
+ return who + "@" + jid.Server
+}
+
+func diagWrite(line string) {
+ path := os.Getenv("WACLI_DIAG_LOG")
+ if path == "" {
+  return
+ }
+ f, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
+ if err != nil {
+  return
+ }
+ defer f.Close()
+ fmt.Fprintf(f, "%s %s\n", time.Now().UTC().Format("15:04:05.000"), line)
+}
+
+// DiagNote adds one application line; id is hashed.
+func DiagNote(id, format string, args ...any) {
+ if os.Getenv("WACLI_DIAG_LOG") == "" {
+  return
+ }
+ diag.Lock()
+ defer diag.Unlock()
+ diagWrite("app  " + diagID(id) + " " + fmt.Sprintf(format, args...))
+}
+
+func diagNode(module string, n *waBinary.Node) {
+ if os.Getenv("WACLI_DIAG_LOG") == "" || n == nil {
+  return
+ }
+ dir := "recv"
+ if strings.HasSuffix(module, "/Send") {
+  dir = "send"
+ } else if !strings.HasSuffix(module, "/Recv") {
+  return
+ }
+ diag.Lock()
+ defer diag.Unlock()
+ id, _ := n.Attrs["id"].(string)
+ switch n.Tag {
+ case "message":
+  if fmt.Sprint(n.Attrs["category"]) != "peer" {
+   return
+  }
+  diag.peer[id] = true
+ case "receipt", "ack":
+  if !diag.peer[id] {
+   return
+  }
+ case "ib":
+  for _, c := range n.GetChildren() {
+   if c.Tag == "offline_preview" || c.Tag == "offline" {
+    diagWrite(fmt.Sprintf("%s <%s message=%v count=%v>", dir, c.Tag, c.Attrs["message"], c.Attrs["count"]))
+   }
+  }
+  return
+ case "stream:error", "failure", "xmlstreamend":
+  diagWrite(fmt.Sprintf("%s <%s code=%v>", dir, n.Tag, n.Attrs["code"]))
+  return
+ default:
+  return
+ }
+ keys := make([]string, 0, len(n.Attrs))
+ for k := range n.Attrs {
+  keys = append(keys, k)
+ }
+ sort.Strings(keys)
+ parts := []string{"<" + n.Tag, "id=" + diagID(id)}
+ for _, k := range keys {
+  switch k {
+  case "id", "t", "notify", "verified_name", "phash":
+  case "from", "to", "participant", "recipient", "sender_lid", "sender_pn", "peer_recipient_lid", "peer_recipient_pn", "recipient_pn", "recipient_lid", "participant_pn", "participant_lid":
+   parts = append(parts, k+"="+diagJID(n.Attrs[k]))
+  case "type", "class", "category", "offline", "error", "addressing_mode", "push_priority":
+   parts = append(parts, fmt.Sprintf("%s=%v", k, n.Attrs[k]))
+  default:
+   parts = append(parts, k+"=...")
+  }
+ }
+ diagWrite(dir + " " + strings.Join(parts, " ") + ">")
+}
