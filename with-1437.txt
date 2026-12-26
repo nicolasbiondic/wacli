@@ -2,41 +2,41 @@
 === RUN   TestPeerHistoryNotLost/standalone
 === RUN   TestPeerHistoryNotLost/failed_insert
 === RUN   TestPeerHistoryNotLost/killed
---- PASS: TestPeerHistoryNotLost (18.78s)
-    --- PASS: TestPeerHistoryNotLost/standalone (5.26s)
-    --- PASS: TestPeerHistoryNotLost/failed_insert (4.28s)
-    --- PASS: TestPeerHistoryNotLost/killed (3.08s)
+--- PASS: TestPeerHistoryNotLost (18.73s)
+    --- PASS: TestPeerHistoryNotLost/standalone (5.31s)
+    --- PASS: TestPeerHistoryNotLost/failed_insert (4.14s)
+    --- PASS: TestPeerHistoryNotLost/killed (3.05s)
 === RUN   TestPeerHistoryNotLost
 === RUN   TestPeerHistoryNotLost/standalone
 === RUN   TestPeerHistoryNotLost/failed_insert
 === RUN   TestPeerHistoryNotLost/killed
---- PASS: TestPeerHistoryNotLost (20.68s)
-    --- PASS: TestPeerHistoryNotLost/standalone (5.33s)
-    --- PASS: TestPeerHistoryNotLost/failed_insert (4.30s)
-    --- PASS: TestPeerHistoryNotLost/killed (4.45s)
+--- PASS: TestPeerHistoryNotLost (19.44s)
+    --- PASS: TestPeerHistoryNotLost/standalone (5.18s)
+    --- PASS: TestPeerHistoryNotLost/failed_insert (4.91s)
+    --- PASS: TestPeerHistoryNotLost/killed (3.00s)
 === RUN   TestPeerHistoryNotLost
 === RUN   TestPeerHistoryNotLost/standalone
 === RUN   TestPeerHistoryNotLost/failed_insert
 === RUN   TestPeerHistoryNotLost/killed
---- PASS: TestPeerHistoryNotLost (20.94s)
-    --- PASS: TestPeerHistoryNotLost/standalone (8.02s)
-    --- PASS: TestPeerHistoryNotLost/failed_insert (3.87s)
-    --- PASS: TestPeerHistoryNotLost/killed (2.60s)
+--- PASS: TestPeerHistoryNotLost (20.76s)
+    --- PASS: TestPeerHistoryNotLost/standalone (6.09s)
+    --- PASS: TestPeerHistoryNotLost/failed_insert (4.68s)
+    --- PASS: TestPeerHistoryNotLost/killed (3.17s)
 === RUN   TestPeerHistoryNotLost
 === RUN   TestPeerHistoryNotLost/standalone
 === RUN   TestPeerHistoryNotLost/failed_insert
 === RUN   TestPeerHistoryNotLost/killed
---- PASS: TestPeerHistoryNotLost (17.98s)
-    --- PASS: TestPeerHistoryNotLost/standalone (4.62s)
+--- PASS: TestPeerHistoryNotLost (23.69s)
+    --- PASS: TestPeerHistoryNotLost/standalone (6.31s)
+    --- PASS: TestPeerHistoryNotLost/failed_insert (5.76s)
+    --- PASS: TestPeerHistoryNotLost/killed (4.83s)
+=== RUN   TestPeerHistoryNotLost
+=== RUN   TestPeerHistoryNotLost/standalone
+=== RUN   TestPeerHistoryNotLost/failed_insert
+=== RUN   TestPeerHistoryNotLost/killed
+--- PASS: TestPeerHistoryNotLost (18.68s)
+    --- PASS: TestPeerHistoryNotLost/standalone (4.70s)
     --- PASS: TestPeerHistoryNotLost/failed_insert (3.86s)
     --- PASS: TestPeerHistoryNotLost/killed (2.59s)
-=== RUN   TestPeerHistoryNotLost
-=== RUN   TestPeerHistoryNotLost/standalone
-=== RUN   TestPeerHistoryNotLost/failed_insert
-=== RUN   TestPeerHistoryNotLost/killed
---- PASS: TestPeerHistoryNotLost (17.65s)
-    --- PASS: TestPeerHistoryNotLost/standalone (4.64s)
-    --- PASS: TestPeerHistoryNotLost/failed_insert (3.88s)
-    --- PASS: TestPeerHistoryNotLost/killed (2.58s)
 PASS
-ok   github.com/openclaw/wacli/internal/wa 96.044s
+ok  	github.com/openclaw/wacli/internal/wa	101.305s

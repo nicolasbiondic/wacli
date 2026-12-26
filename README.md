@@ -35,10 +35,10 @@ git checkout 89c53c4c
 git apply ../harness-patch.txt
 cp ../peer_history_storage_test.go.txt internal/wa/peer_history_storage_test.go
 export CGO_CFLAGS=-Wno-error=missing-braces
-go test -tags sqlite_fts5 -count=5 -v -run TestPeerHistoryNotLost .[LOCAL-PATH] > ../current-sdk.txt
+go test -tags sqlite_fts5 -count=5 -v -run TestPeerHistoryNotLost github.com/openclaw/wacli/internal/wa > ../current-sdk.txt
 
 go mod edit -replace go.mau.fi/whatsmeow=../whatsmeow
-go test -tags sqlite_fts5 -count=5 -v -run TestPeerHistoryNotLost .[LOCAL-PATH] > ../with-1437.txt
+go test -tags sqlite_fts5 -count=5 -v -run TestPeerHistoryNotLost github.com/openclaw/wacli/internal/wa > ../with-1437.txt
 ```
 
 ## Result
