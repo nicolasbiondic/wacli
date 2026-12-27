@@ -1,0 +1,89 @@
+// Compares delivery of messages whose user info lookup WhatsApp refused with
+// delivery of the other messages wacli sent to a person. Read-only.
+//
+//   UNTIL=2026-12-26T20:00:00Z node delivery.mjs '<wacli error log>|<store dir>' ...
+//
+// Refusal: a "send warmup for <lid>@lid failed ... 429" line in any err* file
+//   next to that log. Log times are UTC-5.
+// Match: the first message wacli sent to that person from 3 s before the
+//   refusal to WINDOW s after it. Each message is matched once.
+// Delivered: the store has a delivered, read or played receipt for it.
+// First message: the store has nothing older in that chat, in either direction.
+// Messages to groups are left out. UNTIL leaves receipts time to arrive.
+import { createReadStream, readdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { createInterface } from 'node:readline';
+import { DatabaseSync } from 'node:sqlite';
+
+const until = Math.floor(Date.parse(process.env.UNTIL) / 1000);
+if (!until) throw new Error('set UNTIL to an ISO date');
+const windows = [10, 40];
+const kinds = ['refused', 'other', 'refused, first message', 'other, first message'];
+const emptyCount = () => Object.fromEntries(kinds.map((kind) => [kind, { messages: 0, delivered: 0 }]));
+const show = (count) => kinds.map((kind) => `${kind} ${count[kind].delivered}/${count[kind].messages}`).join(' | ');
+const totals = Object.fromEntries(windows.map((window) => [window, emptyCount()]));
+let allRefusals = 0;
+
+for (const [index, arg] of process.argv.slice(2).entries()) {
+  const [log, store] = arg.split('|');
+  const refusals = [];
+  let since = Infinity;
+  for (const file of readdirSync(dirname(log)).filter((name) => name.startsWith('err'))) {
+    const lines = createInterface({ input: createReadStream(join(dirname(log), file)), crlfDelay: Infinity });
+    for await (const line of lines) {
+      if (!/^\d{4}-\d\d-\d\dT/.test(line)) continue;
+      const at = Date.parse(`${line.slice(0, 19)}-05:00`) / 1000;
+      since = Math.min(since, at);
+      const refused = line.match(/warn: send warmup for (\d+)@lid failed .*429/);
+      if (refused && at <= until) refusals.push({ at, lid: refused[1] });
+    }
+  }
+  if (!refusals.length) {
+    console.log(`account ${index + 1}: no refusals, left out`);
+    continue;
+  }
+  refusals.sort((a, b) => a.at - b.at);
+  allRefusals += refusals.length;
+
+  const db = new DatabaseSync(join(store, 'wacli.db'), { readOnly: true });
+  db.exec(`PRAGMA busy_timeout=5000; ATTACH DATABASE 'file:${join(store, 'session.db')}?mode=ro' AS session`);
+  const phone = db.prepare('SELECT pn FROM session.whatsmeow_lid_map WHERE lid = ?');
+  const messages = db.prepare(`
+    SELECT m.rowid AS id, m.chat_jid AS chat, m.ts,
+      EXISTS (SELECT 1 FROM message_receipts r WHERE r.chat_jid = m.chat_jid AND r.msg_id = m.msg_id
+        AND r.status IN ('delivered', 'read', 'played')) AS delivered,
+      NOT EXISTS (SELECT 1 FROM messages p WHERE p.chat_jid = m.chat_jid
+        AND (p.ts < m.ts OR (p.ts = m.ts AND p.rowid < m.rowid))) AS first
+    FROM messages m JOIN message_origins o ON o.chat_jid = m.chat_jid AND o.msg_id = m.msg_id
+    WHERE o.local_send = 1 AND m.from_me = 1 AND m.ts BETWEEN ? AND ?
+      AND (m.chat_jid LIKE '%@s.whatsapp.net' OR m.chat_jid LIKE '%@lid')
+    ORDER BY m.ts`).all(Math.floor(since), until);
+  const byChat = Map.groupBy(messages, (m) => m.chat);
+  const sentTo = (lid) => {
+    const pn = phone.get(lid)?.pn;
+    return [...(byChat.get(`${pn}@s.whatsapp.net`) ?? []), ...(byChat.get(`${lid}@lid`) ?? [])].sort((a, b) => a.ts - b.ts);
+  };
+
+  const day = new Date(since * 1000).toISOString().slice(0, 10);
+  console.log(`account ${index + 1}: ${messages.length} messages since ${day}, ${refusals.length} refusals`);
+  for (const window of windows) {
+    const matched = new Set();
+    for (const { at, lid } of refusals) {
+      const message = sentTo(lid).find((m) => m.ts >= at - 3 && m.ts <= at + window && !matched.has(m.id));
+      if (message) matched.add(message.id);
+    }
+    const count = emptyCount();
+    for (const m of messages) {
+      const kind = matched.has(m.id) ? 'refused' : 'other';
+      for (const key of m.first ? [kind, `${kind}, first message`] : [kind]) {
+        for (const target of [count, totals[window]]) {
+          target[key].messages++;
+          target[key].delivered += m.delivered;
+        }
+      }
+    }
+    console.log(`  window ${window} s: ${show(count)}`);
+  }
+}
+console.log(`all accounts: ${allRefusals} refusals`);
+for (const window of windows) console.log(`  window ${window} s: ${show(totals[window])}`);

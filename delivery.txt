@@ -1,0 +1,4 @@
+$ UNTIL=2026-12-26T20:00:00Z node delivery.mjs ...
+all accounts: 3455 refusals
+  window 10 s: refused 2795/2798 | other 13123/13149 | refused, first message 0/0 | other, first message 29/29
+  window 40 s: refused 2840/2843 | other 13078/13104 | refused, first message 0/0 | other, first message 29/29

@@ -1,0 +1,11 @@
+=== RUN   TestProofSendLookups
+    send_lookup_proof_test.go:115: send 1: registration=1 user info=1 device list=1
+    send_lookup_proof_test.go:117:   stdout {"success":true,"data":{"id":"...","sent":true,"to":"...@lid"},"error":null}
+    send_lookup_proof_test.go:120:   stderr warn: send warmup for ...@lid failed (send will proceed): failed to send usync query: info query returned status 429: rate-overlimit
+    send_lookup_proof_test.go:115: send 2: registration=1 user info=0 device list=1
+    send_lookup_proof_test.go:117:   stdout {"success":true,"data":{"id":"...","sent":true,"to":"...@lid"},"error":null}
+    send_lookup_proof_test.go:115: send 3: registration=1 user info=0 device list=1
+    send_lookup_proof_test.go:117:   stdout {"success":true,"data":{"id":"...","sent":true,"to":"...@lid"},"error":null}
+--- PASS: TestProofSendLookups (6.38s)
+PASS
+ok  	github.com/openclaw/wacli/internal/wa	6.389s

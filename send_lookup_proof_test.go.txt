@@ -1,0 +1,127 @@
+package wa_test
+
+import (
+	"bytes"
+	"context"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/coder/websocket"
+	"github.com/openclaw/wacli/internal/wa"
+	waBinary "go.mau.fi/whatsmeow/binary"
+	"go.mau.fi/whatsmeow/types"
+)
+
+// Runs the real CLI and whatsmeow against a local server that answers the
+// registration lookup with a LID and refuses the user info lookup, as WhatsApp
+// did in production. Counts the lookups each `send text` makes.
+func TestProofSendLookups(t *testing.T) {
+	fixture := newTransportFixture(t)
+	number := types.NewJID("1555"+"1230000", types.DefaultUserServer)
+	var mu sync.Mutex
+	lookups, messages := map[string]int{}, 0
+	s := &replayServer{}
+	s.Server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ctx, cancel := context.WithTimeout(t.Context(), 20*time.Second)
+		defer cancel()
+		conn, err := websocket.Accept(w, r, &websocket.AcceptOptions{InsecureSkipVerify: true})
+		if err != nil {
+			t.Error(err)
+			return
+		}
+		defer conn.CloseNow()
+		peer, err := ownTransportHandshake(ctx, conn, fixture.static, fixture.cert)
+		if err != nil {
+			t.Error(err)
+			return
+		}
+		if err := peer.write(ctx, waBinary.Node{Tag: "success", Attrs: waBinary.Attrs{"t": time.Now().Unix(), "lid": types.NewJID("555444", types.HiddenUserServer)}}); err != nil {
+			t.Error(err)
+			return
+		}
+		for {
+			n, err := peer.read(ctx)
+			if err != nil {
+				return
+			}
+			id, _ := n.Attrs["id"].(string)
+			switch n.Tag {
+			case "iq":
+				reply := waBinary.Node{Tag: "iq", Content: recipientIQ(n), Attrs: waBinary.Attrs{"id": id, "type": "result", "from": types.ServerJID}}
+				if usync, ok := n.GetOptionalChildByTag("usync"); ok {
+					kind, _ := usync.Attrs["context"].(string)
+					mu.Lock()
+					lookups[kind]++
+					mu.Unlock()
+					switch kind {
+					case "interactive":
+						user := waBinary.Node{Tag: "user", Attrs: waBinary.Attrs{"jid": replayRecipient, "pn_jid": number}, Content: []waBinary.Node{
+							{Tag: "contact", Attrs: waBinary.Attrs{"type": "in"}, Content: []byte("+" + number.User)},
+						}}
+						reply.Content = []waBinary.Node{{Tag: "usync", Content: []waBinary.Node{{Tag: "list", Content: []waBinary.Node{user}}}}}
+					case "background":
+						reply.Attrs["type"] = "error"
+						reply.Content = []waBinary.Node{{Tag: "error", Attrs: waBinary.Attrs{"code": "429", "text": "rate-overlimit"}}}
+					}
+				}
+				if peer.write(ctx, reply) != nil {
+					return
+				}
+				if n.Attrs["xmlns"] == "passive" {
+					_ = peer.write(ctx, waBinary.Node{Tag: "ib", Content: []waBinary.Node{{Tag: "offline", Attrs: waBinary.Attrs{"count": 0}}}})
+				}
+			case "message":
+				if n.Attrs["to"] != replayRecipient {
+					t.Errorf("message sent to %v", n.Attrs["to"])
+				}
+				mu.Lock()
+				messages++
+				mu.Unlock()
+				_ = peer.write(ctx, waBinary.Node{Tag: "ack", Attrs: waBinary.Attrs{"class": "message", "id": id, "from": n.Attrs["to"], "t": time.Now().Unix()}})
+			}
+		}
+	}))
+	t.Cleanup(s.Close)
+
+	binary, dir := s.buildCLI(t), t.TempDir()
+	wa.PairedSessionStoreAt(t, filepath.Join(dir, "session.db"))
+	msgID := regexp.MustCompile(`"id":"[0-9A-F]+"`)
+	mask := func(line string) string {
+		return strings.ReplaceAll(msgID.ReplaceAllString(line, `"id":"..."`), replayRecipient.String(), "...@lid")
+	}
+	for i := range 3 {
+		mu.Lock()
+		clear(lookups)
+		mu.Unlock()
+		ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
+		cmd := exec.CommandContext(ctx, binary, "--store", dir, "--json", "--timeout", "10s", "send", "text", "--to", "+"+number.User, "--message", "synthetic", "--no-preview", "--post-send-wait", "0")
+		cmd.Env = append(os.Environ(), "HOME="+dir, "WACLI_CONFIG="+filepath.Join(dir, "config.json"))
+		var stdout, stderr bytes.Buffer
+		cmd.Stdout, cmd.Stderr = &stdout, &stderr
+		err := cmd.Run()
+		cancel()
+		if err != nil {
+			t.Fatalf("send %d: %v %s %s", i+1, err, stdout.String(), stderr.String())
+		}
+		mu.Lock()
+		t.Logf("send %d: registration=%d user info=%d device list=%d", i+1, lookups["interactive"], lookups["background"], lookups["message"])
+		mu.Unlock()
+		t.Logf("  stdout %s", mask(strings.TrimSpace(stdout.String())))
+		for line := range strings.SplitSeq(strings.TrimSpace(stderr.String()), "\n") {
+			if line != "" && !strings.Contains(line, "rapid automated sends") {
+				t.Logf("  stderr %s", mask(line))
+			}
+		}
+	}
+	if messages != 3 {
+		t.Fatalf("messages on the wire=%d want=3", messages)
+	}
+}
