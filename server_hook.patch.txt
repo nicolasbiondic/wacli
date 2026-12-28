@@ -17,7 +17,7 @@ index 3630f67..c94749b 100644
 +			return
  		}
  		defer close(a.done)
-@@ -151,4 +156,27 @@ func newReplayServer(t *testing.T) *replayServer {
+@@ -151,4 +156,29 @@ func newReplayServer(t *testing.T) *replayServer {
  			}
  			id, _ := n.Attrs["id"].(string)
 +			_, patch := n.GetOptionalChildByTag("sync", "collection", "patch")
@@ -39,7 +39,9 @@ index 3630f67..c94749b 100644
 +			if n.Tag == "iq" && a.onIQ != nil {
 +				reply := waBinary.Node{Tag: "iq", Attrs: waBinary.Attrs{"id": id, "type": "result", "from": types.ServerJID}}
 +				if a.onIQ(*n, &reply) {
-+					_ = peer.write(ctx, reply)
++					if reply.Tag != "" { // left unanswered
++						_ = peer.write(ctx, reply)
++					}
 +					continue
 +				}
 +			}

@@ -14,9 +14,11 @@ A local WebSocket server stands in for WhatsApp, and the tests run the `wacli` C
 
 **`TestProofStoppedAfterStored`: a send that is already stored.** `send text --post-send-wait 30s` is stopped once its message is in `wacli.db`. Another `send text --timeout 5s` follows and should go out.
 
+**`TestProofStoppedName`: the group's name.** `send text` to a group is stopped once the server has the message. The server accepts it, but never answers when sync then asks for the group's name. The message should be stored within 3 seconds and the chat should keep its name. Another `send text --timeout 5s` follows and should go out. Left alone, the command gets its answer and the chat takes the new name.
+
 **`TestProofStoppedMute`: a chat change.** This one isn't about the fix. A `chats mute` is stopped while the server holds its answer, and the server keeps the change. The chat should end up muted in `wacli.db` too, after another `chats mute` or after sync restarts.
 
-`v0.30.2.txt`, `main.txt` and `branch.txt` come from these commands, on Linux. Save `server_hook.patch.txt` and the five `_proof_test.go.txt` files in an empty folder and run them there. The first two versions fail some cases, and their logs say FAIL. v0.30.2 already canceled a delete whose command was gone, so it fails that case too.
+`v0.30.2.txt`, `main.txt` and `branch.txt` come from these commands, on Linux. Save `server_hook.patch.txt` and the six `_proof_test.go.txt` files in an empty folder and run them there. The first two versions fail some cases, and their logs say FAIL. v0.30.2 already canceled a delete whose command was gone, so it fails that case too.
 
 ```
 git clone https://github.com/openclaw/wacli
@@ -24,7 +26,7 @@ cd wacli
 export CGO_CFLAGS=-Wno-error=missing-braces
 proof() {
   git apply ../server_hook.patch.txt
-  for f in stopped_command stopped_waits stopped_upload stopped_lookup stopped_mute; do
+  for f in stopped_command stopped_waits stopped_upload stopped_lookup stopped_name stopped_mute; do
     cp ../${f}_proof_test.go.txt internal/wa/${f}_proof_test.go
   done
   go test -tags sqlite_fts5 -count=3 -timeout 30m -v -run TestProofStopped github.com/openclaw/wacli/internal/wa > "../$1.txt" 2>&1
@@ -35,5 +37,5 @@ git checkout v0.30.2 && proof v0.30.2
 git checkout 3c79bac && proof main
 
 git fetch https://github.com/nicolasbiondic/wacli fix/keep-started-write
-git checkout 7d0118a && proof branch
+git checkout 1e826cf && proof branch
 ```

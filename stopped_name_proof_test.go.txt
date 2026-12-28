@@ -1,0 +1,114 @@
+package wa_test
+
+import (
+	"bytes"
+	"context"
+	"os"
+	"strings"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	"github.com/openclaw/wacli/internal/app"
+	waBinary "go.mau.fi/whatsmeow/binary"
+	"go.mau.fi/whatsmeow/types"
+)
+
+// `send text` to a group is stopped once the server has the message. The server
+// accepts it but never answers sync's next question, the group's name. The
+// message should be stored, and the next send has 5 seconds to go out.
+func TestProofStoppedName(t *testing.T) {
+	s := newReplayServer(t)
+	binary := s.buildCLI(t)
+	group := types.NewJID("120363000000000001", types.GroupServer)
+	const named = "SELECT count(*) FROM chats WHERE name="
+	for _, stop := range []struct {
+		name   string
+		signal os.Signal
+	}{{"left alone", nil}, {"Ctrl-C", os.Interrupt}, {"kill -9", os.Kill}} {
+		ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+		p := &waitProof{t: t, ctx: ctx, binary: binary, dir: t.TempDir()}
+		s.archivePatch = nil
+		s.queue(t, p.dir, 0)
+		seed, err := app.New(app.Options{StoreDir: p.dir})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := seed.DB().UpsertChat(group.String(), "group", "Stored name", time.Now()); err != nil {
+			t.Fatal(err)
+		}
+		seed.Close()
+
+		var messages, unanswered atomic.Int32
+		var stopped atomic.Bool
+		received, answer := make(chan struct{}), make(chan struct{})
+		s.start(&replayAttempt{dir: p.dir, onChange: func() {
+			if messages.Add(1) == 1 {
+				close(received)
+				select {
+				case <-answer:
+				case <-ctx.Done():
+				}
+			}
+		}, onIQ: func(query waBinary.Node, reply *waBinary.Node) bool {
+			if query.Attrs["xmlns"] != "w:g2" {
+				return false
+			}
+			if stopped.Load() {
+				unanswered.Add(1)
+				reply.Tag = ""
+				return true
+			}
+			reply.Content = []waBinary.Node{{Tag: "group", Attrs: waBinary.Attrs{"id": group.User, "subject": "New name", "addressing_mode": "lid"}, Content: []waBinary.Node{
+				{Tag: "participant", Attrs: waBinary.Attrs{"jid": replayRecipient}},
+			}}}
+			return true
+		}})
+		stopSync := p.follow()
+		send := "send text --no-preview --post-send-wait 0 --to " + group.String()
+		var firstOut, nextOut bytes.Buffer
+		first := p.start(&firstOut, send+" --message first")
+		select {
+		case <-received:
+		case <-ctx.Done():
+			t.Fatalf("the message never left: %s %s", firstOut.String(), p.syncOut.String())
+		}
+		if stop.signal != nil {
+			_ = first.Process.Signal(stop.signal)
+			_ = first.Wait()
+			time.Sleep(500 * time.Millisecond)
+			stopped.Store(true)
+		}
+		close(answer)
+		if stop.signal == nil {
+			if err := first.Wait(); err != nil {
+				t.Fatalf("send text: %v %s", err, firstOut.String())
+			}
+		}
+		stored := p.count("SELECT count(*) FROM messages WHERE from_me=1 AND text='first'")
+		name := "Stored name"
+		if replayCount(t, p.dir, "wacli.db", named+"'Stored name'") != 1 {
+			name = "another"
+			if replayCount(t, p.dir, "wacli.db", named+"'New name'") == 1 {
+				name = "New name"
+			}
+		}
+		// From here on the server answers again.
+		stopped.Store(false)
+		nextErr := p.start(&nextOut, send+" --message next --timeout 5s").Wait()
+		reached := int(messages.Load()) - 1
+		stopSync()
+		cancel()
+		t.Logf("send text (group)  %-10s  name unanswered=%d  stored=%d  chat=%q  next send reached the server=%d", stop.name, unanswered.Load(), stored, name, reached)
+		want := "Stored name"
+		if stop.signal == nil {
+			want = "New name"
+		}
+		if stored != 1 || name != want || reached != 1 || nextErr != nil {
+			if nextErr != nil {
+				t.Logf("next send: %v %s", nextErr, strings.TrimSpace(nextOut.String()))
+			}
+			t.Fail()
+		}
+	}
+}
