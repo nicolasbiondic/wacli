@@ -1,0 +1,78 @@
+=== RUN   TestProofStoppedCommand
+    stopped_command_proof_test.go:114: send text      left alone  reached the server=1  stored=1
+    stopped_command_proof_test.go:114: send text      Ctrl-C      reached the server=1  stored=1
+    stopped_command_proof_test.go:114: send text      kill -9     reached the server=1  stored=1
+    stopped_command_proof_test.go:114: messages edit  left alone  reached the server=1  stored=1
+    stopped_command_proof_test.go:114: messages edit  Ctrl-C      reached the server=1  stored=1
+    stopped_command_proof_test.go:114: messages edit  kill -9     reached the server=1  stored=1
+    stopped_command_proof_test.go:114: send react     left alone  reached the server=1  stored=1
+    stopped_command_proof_test.go:114: send react     Ctrl-C      reached the server=1  stored=1
+    stopped_command_proof_test.go:114: send react     kill -9     reached the server=1  stored=1
+    stopped_command_proof_test.go:114: chats mute     left alone  reached the server=1  stored=1
+    stopped_command_proof_test.go:114: chats mute     Ctrl-C      reached the server=1  stored=1
+    stopped_command_proof_test.go:114: chats mute     kill -9     reached the server=1  stored=1
+--- PASS: TestProofStoppedCommand (19.97s)
+=== RUN   TestProofStoppedWhileWaiting
+    stopped_waits_proof_test.go:117: waiting chats mute  left alone  reached the server=1  stored=1
+    stopped_waits_proof_test.go:117: waiting chats mute  Ctrl-C      reached the server=1  stored=1
+    stopped_waits_proof_test.go:117: waiting chats mute  kill -9     reached the server=1  stored=1
+--- FAIL: TestProofStoppedWhileWaiting (11.47s)
+=== RUN   TestProofStoppedAfterStored
+    stopped_waits_proof_test.go:163: next send text      Ctrl-C      reached the server=0  stored=0
+    stopped_waits_proof_test.go:165: next send: exit status 1 {"success":false,"data":null,"error":"request timed out in the send queue before dispatch; it was not sent"}
+    stopped_waits_proof_test.go:163: next send text      kill -9     reached the server=0  stored=0
+    stopped_waits_proof_test.go:165: next send: exit status 1 {"success":false,"data":null,"error":"request timed out in the send queue before dispatch; it was not sent"}
+--- FAIL: TestProofStoppedAfterStored (22.28s)
+=== RUN   TestProofStoppedCommand
+    stopped_command_proof_test.go:114: send text      left alone  reached the server=1  stored=1
+    stopped_command_proof_test.go:114: send text      Ctrl-C      reached the server=1  stored=1
+    stopped_command_proof_test.go:114: send text      kill -9     reached the server=1  stored=1
+    stopped_command_proof_test.go:114: messages edit  left alone  reached the server=1  stored=1
+    stopped_command_proof_test.go:114: messages edit  Ctrl-C      reached the server=1  stored=1
+    stopped_command_proof_test.go:114: messages edit  kill -9     reached the server=1  stored=1
+    stopped_command_proof_test.go:114: send react     left alone  reached the server=1  stored=1
+    stopped_command_proof_test.go:114: send react     Ctrl-C      reached the server=1  stored=1
+    stopped_command_proof_test.go:114: send react     kill -9     reached the server=1  stored=1
+    stopped_command_proof_test.go:114: chats mute     left alone  reached the server=1  stored=1
+    stopped_command_proof_test.go:114: chats mute     Ctrl-C      reached the server=1  stored=1
+    stopped_command_proof_test.go:114: chats mute     kill -9     reached the server=1  stored=1
+--- PASS: TestProofStoppedCommand (19.97s)
+=== RUN   TestProofStoppedWhileWaiting
+    stopped_waits_proof_test.go:117: waiting chats mute  left alone  reached the server=1  stored=1
+    stopped_waits_proof_test.go:117: waiting chats mute  Ctrl-C      reached the server=1  stored=1
+    stopped_waits_proof_test.go:117: waiting chats mute  kill -9     reached the server=1  stored=1
+--- FAIL: TestProofStoppedWhileWaiting (11.23s)
+=== RUN   TestProofStoppedAfterStored
+    stopped_waits_proof_test.go:163: next send text      Ctrl-C      reached the server=0  stored=0
+    stopped_waits_proof_test.go:165: next send: exit status 1 {"success":false,"data":null,"error":"request timed out in the send queue before dispatch; it was not sent"}
+    stopped_waits_proof_test.go:163: next send text      kill -9     reached the server=0  stored=0
+    stopped_waits_proof_test.go:165: next send: exit status 1 {"success":false,"data":null,"error":"request timed out in the send queue before dispatch; it was not sent"}
+--- FAIL: TestProofStoppedAfterStored (22.23s)
+=== RUN   TestProofStoppedCommand
+    stopped_command_proof_test.go:114: send text      left alone  reached the server=1  stored=1
+    stopped_command_proof_test.go:114: send text      Ctrl-C      reached the server=1  stored=1
+    stopped_command_proof_test.go:114: send text      kill -9     reached the server=1  stored=1
+    stopped_command_proof_test.go:114: messages edit  left alone  reached the server=1  stored=1
+    stopped_command_proof_test.go:114: messages edit  Ctrl-C      reached the server=1  stored=1
+    stopped_command_proof_test.go:114: messages edit  kill -9     reached the server=1  stored=1
+    stopped_command_proof_test.go:114: send react     left alone  reached the server=1  stored=1
+    stopped_command_proof_test.go:114: send react     Ctrl-C      reached the server=1  stored=1
+    stopped_command_proof_test.go:114: send react     kill -9     reached the server=1  stored=1
+    stopped_command_proof_test.go:114: chats mute     left alone  reached the server=1  stored=1
+    stopped_command_proof_test.go:114: chats mute     Ctrl-C      reached the server=1  stored=1
+    stopped_command_proof_test.go:114: chats mute     kill -9     reached the server=1  stored=1
+--- PASS: TestProofStoppedCommand (19.82s)
+=== RUN   TestProofStoppedWhileWaiting
+    stopped_waits_proof_test.go:117: waiting chats mute  left alone  reached the server=1  stored=1
+    stopped_waits_proof_test.go:117: waiting chats mute  Ctrl-C      reached the server=1  stored=1
+    stopped_waits_proof_test.go:117: waiting chats mute  kill -9     reached the server=1  stored=1
+--- FAIL: TestProofStoppedWhileWaiting (11.49s)
+=== RUN   TestProofStoppedAfterStored
+    stopped_waits_proof_test.go:163: next send text      Ctrl-C      reached the server=0  stored=0
+    stopped_waits_proof_test.go:165: next send: exit status 1 {"success":false,"data":null,"error":"request timed out in the send queue before dispatch; it was not sent"}
+    stopped_waits_proof_test.go:163: next send text      kill -9     reached the server=0  stored=0
+    stopped_waits_proof_test.go:165: next send: exit status 1 {"success":false,"data":null,"error":"request timed out in the send queue before dispatch; it was not sent"}
+--- FAIL: TestProofStoppedAfterStored (21.99s)
+FAIL
+FAIL	github.com/openclaw/wacli/internal/wa	160.461s
+FAIL
