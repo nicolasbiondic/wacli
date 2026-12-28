@@ -39,5 +39,5 @@ git checkout v0.30.2 && proof v0.30.2
 git checkout 3c79bac && proof main
 
 git fetch https://github.com/nicolasbiondic/wacli fix/keep-started-write
-git checkout 38b00f4 && proof branch
+git checkout 54a6f4d && proof branch
 ```

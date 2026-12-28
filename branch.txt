@@ -11,7 +11,7 @@
     stopped_command_proof_test.go:114: chats mute     left alone  reached the server=1  stored=1
     stopped_command_proof_test.go:114: chats mute     Ctrl-C      reached the server=1  stored=1
     stopped_command_proof_test.go:114: chats mute     kill -9     reached the server=1  stored=1
---- PASS: TestProofStoppedCommand (19.92s)
+--- PASS: TestProofStoppedCommand (19.78s)
 === RUN   TestProofStoppedLookup
     stopped_lookup_proof_test.go:135: send file      left alone  reconnected=0  message reached the server=1  stored=1
     stopped_lookup_proof_test.go:135: send file      Ctrl-C      reconnected=0  message reached the server=0  stored=0
@@ -22,7 +22,7 @@
     stopped_lookup_proof_test.go:135: send react     left alone  reconnected=1  message reached the server=1  stored=1
     stopped_lookup_proof_test.go:135: send react     Ctrl-C      reconnected=0  message reached the server=0  stored=0
     stopped_lookup_proof_test.go:135: send react     kill -9     reconnected=0  message reached the server=0  stored=0
---- PASS: TestProofStoppedLookup (29.48s)
+--- PASS: TestProofStoppedLookup (29.93s)
 === RUN   TestProofStoppedMarkRead
     stopped_mark_read_proof_test.go:86: chats mark-read             left alone  reached the server=1  chat marked read=1
     stopped_mark_read_proof_test.go:86: chats mark-read             Ctrl-C      reached the server=0  chat marked read=0
@@ -30,12 +30,12 @@
     stopped_mark_read_proof_test.go:86: chats mark-read --receipts  left alone  reached the server=1  chat marked read=1
     stopped_mark_read_proof_test.go:86: chats mark-read --receipts  Ctrl-C      reached the server=0  chat marked read=0
     stopped_mark_read_proof_test.go:86: chats mark-read --receipts  kill -9     reached the server=0  chat marked read=0
---- PASS: TestProofStoppedMarkRead (23.81s)
+--- PASS: TestProofStoppedMarkRead (21.63s)
 === RUN   TestProofStoppedReconnect
     stopped_reconnect_proof_test.go:102: left alone  new connections=2  reaction reached the server=1  next message=sent  incoming message stored=1
     stopped_reconnect_proof_test.go:102: Ctrl-C      new connections=2  reaction reached the server=0  next message=sent  incoming message stored=1
     stopped_reconnect_proof_test.go:102: kill -9     new connections=2  reaction reached the server=0  next message=sent  incoming message stored=1
---- PASS: TestProofStoppedReconnect (12.92s)
+--- PASS: TestProofStoppedReconnect (11.97s)
 === RUN   TestProofStoppedUpload
     stopped_upload_proof_test.go:143: send file     left alone         upload canceled=0  message reached the server=1  stored=1
     stopped_upload_proof_test.go:143: send file     Ctrl-C uploading   upload canceled=1  message reached the server=0  stored=0
@@ -57,16 +57,16 @@
     stopped_upload_proof_test.go:143: send text     kill -9 uploading  upload canceled=1  message reached the server=0  stored=0
     stopped_upload_proof_test.go:143: send text     Ctrl-C sent        upload canceled=0  message reached the server=1  stored=1
     stopped_upload_proof_test.go:143: send text     kill -9 sent       upload canceled=0  message reached the server=1  stored=1
---- PASS: TestProofStoppedUpload (45.41s)
+--- PASS: TestProofStoppedUpload (45.05s)
 === RUN   TestProofStoppedWhileWaiting
     stopped_waits_proof_test.go:117: waiting chats mute  left alone  reached the server=1  stored=1
     stopped_waits_proof_test.go:117: waiting chats mute  Ctrl-C      reached the server=0  stored=0
     stopped_waits_proof_test.go:117: waiting chats mute  kill -9     reached the server=0  stored=0
---- PASS: TestProofStoppedWhileWaiting (17.27s)
+--- PASS: TestProofStoppedWhileWaiting (16.89s)
 === RUN   TestProofStoppedAfterStored
     stopped_waits_proof_test.go:163: next send text      Ctrl-C      reached the server=1  stored=1
     stopped_waits_proof_test.go:163: next send text      kill -9     reached the server=1  stored=1
---- PASS: TestProofStoppedAfterStored (7.33s)
+--- PASS: TestProofStoppedAfterStored (6.89s)
 === RUN   TestProofStoppedCommand
     stopped_command_proof_test.go:114: send text      left alone  reached the server=1  stored=1
     stopped_command_proof_test.go:114: send text      Ctrl-C      reached the server=1  stored=1
@@ -80,7 +80,7 @@
     stopped_command_proof_test.go:114: chats mute     left alone  reached the server=1  stored=1
     stopped_command_proof_test.go:114: chats mute     Ctrl-C      reached the server=1  stored=1
     stopped_command_proof_test.go:114: chats mute     kill -9     reached the server=1  stored=1
---- PASS: TestProofStoppedCommand (20.22s)
+--- PASS: TestProofStoppedCommand (19.89s)
 === RUN   TestProofStoppedLookup
     stopped_lookup_proof_test.go:135: send file      left alone  reconnected=0  message reached the server=1  stored=1
     stopped_lookup_proof_test.go:135: send file      Ctrl-C      reconnected=0  message reached the server=0  stored=0
@@ -91,7 +91,7 @@
     stopped_lookup_proof_test.go:135: send react     left alone  reconnected=1  message reached the server=1  stored=1
     stopped_lookup_proof_test.go:135: send react     Ctrl-C      reconnected=0  message reached the server=0  stored=0
     stopped_lookup_proof_test.go:135: send react     kill -9     reconnected=0  message reached the server=0  stored=0
---- PASS: TestProofStoppedLookup (30.05s)
+--- PASS: TestProofStoppedLookup (29.56s)
 === RUN   TestProofStoppedMarkRead
     stopped_mark_read_proof_test.go:86: chats mark-read             left alone  reached the server=1  chat marked read=1
     stopped_mark_read_proof_test.go:86: chats mark-read             Ctrl-C      reached the server=0  chat marked read=0
@@ -99,12 +99,12 @@
     stopped_mark_read_proof_test.go:86: chats mark-read --receipts  left alone  reached the server=1  chat marked read=1
     stopped_mark_read_proof_test.go:86: chats mark-read --receipts  Ctrl-C      reached the server=0  chat marked read=0
     stopped_mark_read_proof_test.go:86: chats mark-read --receipts  kill -9     reached the server=0  chat marked read=0
---- PASS: TestProofStoppedMarkRead (21.92s)
+--- PASS: TestProofStoppedMarkRead (21.93s)
 === RUN   TestProofStoppedReconnect
     stopped_reconnect_proof_test.go:102: left alone  new connections=2  reaction reached the server=1  next message=sent  incoming message stored=1
     stopped_reconnect_proof_test.go:102: Ctrl-C      new connections=2  reaction reached the server=0  next message=sent  incoming message stored=1
     stopped_reconnect_proof_test.go:102: kill -9     new connections=2  reaction reached the server=0  next message=sent  incoming message stored=1
---- PASS: TestProofStoppedReconnect (12.18s)
+--- PASS: TestProofStoppedReconnect (12.10s)
 === RUN   TestProofStoppedUpload
     stopped_upload_proof_test.go:143: send file     left alone         upload canceled=0  message reached the server=1  stored=1
     stopped_upload_proof_test.go:143: send file     Ctrl-C uploading   upload canceled=1  message reached the server=0  stored=0
@@ -126,16 +126,16 @@
     stopped_upload_proof_test.go:143: send text     kill -9 uploading  upload canceled=1  message reached the server=0  stored=0
     stopped_upload_proof_test.go:143: send text     Ctrl-C sent        upload canceled=0  message reached the server=1  stored=1
     stopped_upload_proof_test.go:143: send text     kill -9 sent       upload canceled=0  message reached the server=1  stored=1
---- PASS: TestProofStoppedUpload (44.65s)
+--- PASS: TestProofStoppedUpload (44.70s)
 === RUN   TestProofStoppedWhileWaiting
     stopped_waits_proof_test.go:117: waiting chats mute  left alone  reached the server=1  stored=1
     stopped_waits_proof_test.go:117: waiting chats mute  Ctrl-C      reached the server=0  stored=0
     stopped_waits_proof_test.go:117: waiting chats mute  kill -9     reached the server=0  stored=0
---- PASS: TestProofStoppedWhileWaiting (17.43s)
+--- PASS: TestProofStoppedWhileWaiting (17.79s)
 === RUN   TestProofStoppedAfterStored
     stopped_waits_proof_test.go:163: next send text      Ctrl-C      reached the server=1  stored=1
     stopped_waits_proof_test.go:163: next send text      kill -9     reached the server=1  stored=1
---- PASS: TestProofStoppedAfterStored (7.34s)
+--- PASS: TestProofStoppedAfterStored (7.61s)
 === RUN   TestProofStoppedCommand
     stopped_command_proof_test.go:114: send text      left alone  reached the server=1  stored=1
     stopped_command_proof_test.go:114: send text      Ctrl-C      reached the server=1  stored=1
@@ -149,7 +149,7 @@
     stopped_command_proof_test.go:114: chats mute     left alone  reached the server=1  stored=1
     stopped_command_proof_test.go:114: chats mute     Ctrl-C      reached the server=1  stored=1
     stopped_command_proof_test.go:114: chats mute     kill -9     reached the server=1  stored=1
---- PASS: TestProofStoppedCommand (20.01s)
+--- PASS: TestProofStoppedCommand (20.72s)
 === RUN   TestProofStoppedLookup
     stopped_lookup_proof_test.go:135: send file      left alone  reconnected=0  message reached the server=1  stored=1
     stopped_lookup_proof_test.go:135: send file      Ctrl-C      reconnected=0  message reached the server=0  stored=0
@@ -160,7 +160,7 @@
     stopped_lookup_proof_test.go:135: send react     left alone  reconnected=1  message reached the server=1  stored=1
     stopped_lookup_proof_test.go:135: send react     Ctrl-C      reconnected=0  message reached the server=0  stored=0
     stopped_lookup_proof_test.go:135: send react     kill -9     reconnected=0  message reached the server=0  stored=0
---- PASS: TestProofStoppedLookup (29.84s)
+--- PASS: TestProofStoppedLookup (30.31s)
 === RUN   TestProofStoppedMarkRead
     stopped_mark_read_proof_test.go:86: chats mark-read             left alone  reached the server=1  chat marked read=1
     stopped_mark_read_proof_test.go:86: chats mark-read             Ctrl-C      reached the server=0  chat marked read=0
@@ -168,12 +168,12 @@
     stopped_mark_read_proof_test.go:86: chats mark-read --receipts  left alone  reached the server=1  chat marked read=1
     stopped_mark_read_proof_test.go:86: chats mark-read --receipts  Ctrl-C      reached the server=0  chat marked read=0
     stopped_mark_read_proof_test.go:86: chats mark-read --receipts  kill -9     reached the server=0  chat marked read=0
---- PASS: TestProofStoppedMarkRead (21.87s)
+--- PASS: TestProofStoppedMarkRead (21.66s)
 === RUN   TestProofStoppedReconnect
     stopped_reconnect_proof_test.go:102: left alone  new connections=2  reaction reached the server=1  next message=sent  incoming message stored=1
     stopped_reconnect_proof_test.go:102: Ctrl-C      new connections=2  reaction reached the server=0  next message=sent  incoming message stored=1
     stopped_reconnect_proof_test.go:102: kill -9     new connections=2  reaction reached the server=0  next message=sent  incoming message stored=1
---- PASS: TestProofStoppedReconnect (12.32s)
+--- PASS: TestProofStoppedReconnect (12.09s)
 === RUN   TestProofStoppedUpload
     stopped_upload_proof_test.go:143: send file     left alone         upload canceled=0  message reached the server=1  stored=1
     stopped_upload_proof_test.go:143: send file     Ctrl-C uploading   upload canceled=1  message reached the server=0  stored=0
@@ -195,15 +195,15 @@
     stopped_upload_proof_test.go:143: send text     kill -9 uploading  upload canceled=1  message reached the server=0  stored=0
     stopped_upload_proof_test.go:143: send text     Ctrl-C sent        upload canceled=0  message reached the server=1  stored=1
     stopped_upload_proof_test.go:143: send text     kill -9 sent       upload canceled=0  message reached the server=1  stored=1
---- PASS: TestProofStoppedUpload (44.93s)
+--- PASS: TestProofStoppedUpload (44.83s)
 === RUN   TestProofStoppedWhileWaiting
     stopped_waits_proof_test.go:117: waiting chats mute  left alone  reached the server=1  stored=1
     stopped_waits_proof_test.go:117: waiting chats mute  Ctrl-C      reached the server=0  stored=0
     stopped_waits_proof_test.go:117: waiting chats mute  kill -9     reached the server=0  stored=0
---- PASS: TestProofStoppedWhileWaiting (17.11s)
+--- PASS: TestProofStoppedWhileWaiting (17.64s)
 === RUN   TestProofStoppedAfterStored
     stopped_waits_proof_test.go:163: next send text      Ctrl-C      reached the server=1  stored=1
     stopped_waits_proof_test.go:163: next send text      kill -9     reached the server=1  stored=1
---- PASS: TestProofStoppedAfterStored (7.52s)
+--- PASS: TestProofStoppedAfterStored (7.15s)
 PASS
-ok  	github.com/openclaw/wacli/internal/wa	463.559s
+ok  	github.com/openclaw/wacli/internal/wa	460.143s
