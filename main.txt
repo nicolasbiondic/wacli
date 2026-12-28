@@ -1,0 +1,443 @@
+=== RUN   TestProofOffline
+=== RUN   TestProofOffline/send/1
+=== PAUSE TestProofOffline/send/1
+=== RUN   TestProofOffline/send/2
+=== PAUSE TestProofOffline/send/2
+=== RUN   TestProofOffline/send/3
+=== PAUSE TestProofOffline/send/3
+=== RUN   TestProofOffline/send/4
+=== PAUSE TestProofOffline/send/4
+=== RUN   TestProofOffline/send/5
+=== PAUSE TestProofOffline/send/5
+=== RUN   TestProofOffline/send/6
+=== PAUSE TestProofOffline/send/6
+=== RUN   TestProofOffline/handshake/1
+=== PAUSE TestProofOffline/handshake/1
+=== RUN   TestProofOffline/handshake/2
+=== PAUSE TestProofOffline/handshake/2
+=== RUN   TestProofOffline/handshake/3
+=== PAUSE TestProofOffline/handshake/3
+=== RUN   TestProofOffline/handshake/4
+=== PAUSE TestProofOffline/handshake/4
+=== RUN   TestProofOffline/handshake/5
+=== PAUSE TestProofOffline/handshake/5
+=== RUN   TestProofOffline/handshake/6
+=== PAUSE TestProofOffline/handshake/6
+=== RUN   TestProofOffline/515/1
+=== PAUSE TestProofOffline/515/1
+=== RUN   TestProofOffline/515/2
+=== PAUSE TestProofOffline/515/2
+=== RUN   TestProofOffline/515/3
+=== PAUSE TestProofOffline/515/3
+=== RUN   TestProofOffline/515/4
+=== PAUSE TestProofOffline/515/4
+=== RUN   TestProofOffline/515/5
+=== PAUSE TestProofOffline/515/5
+=== RUN   TestProofOffline/515/6
+=== PAUSE TestProofOffline/515/6
+=== RUN   TestProofOffline/auto-reconnect/1
+=== PAUSE TestProofOffline/auto-reconnect/1
+=== RUN   TestProofOffline/auto-reconnect/2
+=== PAUSE TestProofOffline/auto-reconnect/2
+=== RUN   TestProofOffline/auto-reconnect/3
+=== PAUSE TestProofOffline/auto-reconnect/3
+=== RUN   TestProofOffline/auto-reconnect/4
+=== PAUSE TestProofOffline/auto-reconnect/4
+=== RUN   TestProofOffline/auto-reconnect/5
+=== PAUSE TestProofOffline/auto-reconnect/5
+=== RUN   TestProofOffline/auto-reconnect/6
+=== PAUSE TestProofOffline/auto-reconnect/6
+=== RUN   TestProofOffline/ban/1
+=== PAUSE TestProofOffline/ban/1
+=== RUN   TestProofOffline/ban/2
+=== PAUSE TestProofOffline/ban/2
+=== RUN   TestProofOffline/ban/3
+=== PAUSE TestProofOffline/ban/3
+=== RUN   TestProofOffline/ban/4
+=== PAUSE TestProofOffline/ban/4
+=== RUN   TestProofOffline/ban/5
+=== PAUSE TestProofOffline/ban/5
+=== RUN   TestProofOffline/ban/6
+=== PAUSE TestProofOffline/ban/6
+=== RUN   TestProofOffline/ban-longer/1
+=== PAUSE TestProofOffline/ban-longer/1
+=== RUN   TestProofOffline/ban-longer/2
+=== PAUSE TestProofOffline/ban-longer/2
+=== RUN   TestProofOffline/ban-longer/3
+=== PAUSE TestProofOffline/ban-longer/3
+=== RUN   TestProofOffline/ban-longer/4
+=== PAUSE TestProofOffline/ban-longer/4
+=== RUN   TestProofOffline/ban-longer/5
+=== PAUSE TestProofOffline/ban-longer/5
+=== RUN   TestProofOffline/ban-longer/6
+=== PAUSE TestProofOffline/ban-longer/6
+=== RUN   TestProofOffline/ban-negative/1
+=== PAUSE TestProofOffline/ban-negative/1
+=== RUN   TestProofOffline/ban-negative/2
+=== PAUSE TestProofOffline/ban-negative/2
+=== RUN   TestProofOffline/ban-negative/3
+=== PAUSE TestProofOffline/ban-negative/3
+=== RUN   TestProofOffline/ban-negative/4
+=== PAUSE TestProofOffline/ban-negative/4
+=== RUN   TestProofOffline/ban-negative/5
+=== PAUSE TestProofOffline/ban-negative/5
+=== RUN   TestProofOffline/ban-negative/6
+=== PAUSE TestProofOffline/ban-negative/6
+=== RUN   TestProofOffline/outdated/1
+=== PAUSE TestProofOffline/outdated/1
+=== RUN   TestProofOffline/outdated/2
+=== PAUSE TestProofOffline/outdated/2
+=== RUN   TestProofOffline/outdated/3
+=== PAUSE TestProofOffline/outdated/3
+=== RUN   TestProofOffline/outdated/4
+=== PAUSE TestProofOffline/outdated/4
+=== RUN   TestProofOffline/outdated/5
+=== PAUSE TestProofOffline/outdated/5
+=== RUN   TestProofOffline/outdated/6
+=== PAUSE TestProofOffline/outdated/6
+=== RUN   TestProofOffline/409/1
+=== PAUSE TestProofOffline/409/1
+=== RUN   TestProofOffline/409/2
+=== PAUSE TestProofOffline/409/2
+=== RUN   TestProofOffline/409/3
+=== PAUSE TestProofOffline/409/3
+=== RUN   TestProofOffline/409/4
+=== PAUSE TestProofOffline/409/4
+=== RUN   TestProofOffline/409/5
+=== PAUSE TestProofOffline/409/5
+=== RUN   TestProofOffline/409/6
+=== PAUSE TestProofOffline/409/6
+=== RUN   TestProofOffline/400/1
+=== PAUSE TestProofOffline/400/1
+=== RUN   TestProofOffline/400/2
+=== PAUSE TestProofOffline/400/2
+=== RUN   TestProofOffline/400/3
+=== PAUSE TestProofOffline/400/3
+=== RUN   TestProofOffline/400/4
+=== PAUSE TestProofOffline/400/4
+=== RUN   TestProofOffline/400/5
+=== PAUSE TestProofOffline/400/5
+=== RUN   TestProofOffline/400/6
+=== PAUSE TestProofOffline/400/6
+=== RUN   TestProofOffline/healthy/1
+=== PAUSE TestProofOffline/healthy/1
+=== RUN   TestProofOffline/healthy/2
+=== PAUSE TestProofOffline/healthy/2
+=== RUN   TestProofOffline/healthy/3
+=== PAUSE TestProofOffline/healthy/3
+=== RUN   TestProofOffline/healthy/4
+=== PAUSE TestProofOffline/healthy/4
+=== RUN   TestProofOffline/healthy/5
+=== PAUSE TestProofOffline/healthy/5
+=== RUN   TestProofOffline/healthy/6
+=== PAUSE TestProofOffline/healthy/6
+=== CONT  TestProofOffline/send/1
+=== CONT  TestProofOffline/ban-longer/4
+=== CONT  TestProofOffline/409/2
+=== CONT  TestProofOffline/409/1
+=== CONT  TestProofOffline/outdated/6
+=== CONT  TestProofOffline/outdated/5
+=== CONT  TestProofOffline/outdated/4
+=== CONT  TestProofOffline/outdated/3
+=== CONT  TestProofOffline/409/3
+=== CONT  TestProofOffline/400/5
+=== CONT  TestProofOffline/ban-longer/2
+=== CONT  TestProofOffline/400/1
+=== CONT  TestProofOffline/healthy/6
+=== CONT  TestProofOffline/auto-reconnect/4
+=== CONT  TestProofOffline/400/3
+=== CONT  TestProofOffline/outdated/2
+=== CONT  TestProofOffline/ban-negative/6
+=== CONT  TestProofOffline/outdated/1
+=== CONT  TestProofOffline/ban-negative/5
+=== CONT  TestProofOffline/ban-negative/4
+=== CONT  TestProofOffline/ban-negative/3
+=== CONT  TestProofOffline/ban-negative/2
+=== CONT  TestProofOffline/ban-negative/1
+=== CONT  TestProofOffline/ban-longer/6
+=== CONT  TestProofOffline/ban-longer/5
+=== CONT  TestProofOffline/515/6
+=== CONT  TestProofOffline/ban-longer/3
+=== CONT  TestProofOffline/ban-longer/1
+=== CONT  TestProofOffline/ban/6
+=== CONT  TestProofOffline/ban/5
+=== CONT  TestProofOffline/ban/4
+=== CONT  TestProofOffline/ban/3
+=== CONT  TestProofOffline/ban/2
+=== CONT  TestProofOffline/ban/1
+=== CONT  TestProofOffline/auto-reconnect/6
+=== CONT  TestProofOffline/auto-reconnect/5
+=== CONT  TestProofOffline/healthy/5
+=== CONT  TestProofOffline/healthy/4
+=== CONT  TestProofOffline/healthy/3
+=== CONT  TestProofOffline/auto-reconnect/3
+=== CONT  TestProofOffline/healthy/2
+=== CONT  TestProofOffline/auto-reconnect/2
+=== CONT  TestProofOffline/healthy/1
+=== CONT  TestProofOffline/auto-reconnect/1
+=== CONT  TestProofOffline/400/6
+=== CONT  TestProofOffline/handshake/4
+=== CONT  TestProofOffline/send/6
+=== CONT  TestProofOffline/515/5
+=== CONT  TestProofOffline/handshake/3
+=== CONT  TestProofOffline/515/4
+=== CONT  TestProofOffline/400/2
+=== CONT  TestProofOffline/handshake/2
+=== CONT  TestProofOffline/515/3
+=== CONT  TestProofOffline/handshake/6
+=== CONT  TestProofOffline/515/1
+=== CONT  TestProofOffline/handshake/1
+=== CONT  TestProofOffline/handshake/5
+=== CONT  TestProofOffline/515/2
+=== CONT  TestProofOffline/409/5
+=== CONT  TestProofOffline/send/4
+=== CONT  TestProofOffline/409/6
+=== CONT  TestProofOffline/409/4
+=== CONT  TestProofOffline/send/5
+=== CONT  TestProofOffline/400/4
+=== NAME  TestProofOffline/auto-reconnect/1
+    offline_proof_test.go:370: auto-reconnect  back after   3s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+=== CONT  TestProofOffline/send/3
+=== NAME  TestProofOffline/auto-reconnect/2
+    offline_proof_test.go:370: auto-reconnect  back after   3s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+=== CONT  TestProofOffline/send/2
+=== NAME  TestProofOffline/auto-reconnect/3
+    offline_proof_test.go:370: auto-reconnect  back after   3s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+=== NAME  TestProofOffline/auto-reconnect/4
+    offline_proof_test.go:370: auto-reconnect  back after   3s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+=== NAME  TestProofOffline/auto-reconnect/5
+    offline_proof_test.go:370: auto-reconnect  back after   3s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+=== NAME  TestProofOffline/auto-reconnect/6
+    offline_proof_test.go:370: auto-reconnect  back after   3s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+=== NAME  TestProofOffline/ban-negative/1
+    offline_proof_test.go:370: ban-negative    didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:385: ban-negative    logins refused after the first=0 []  lines with the code=0 []
+=== NAME  TestProofOffline/outdated/1
+    offline_proof_test.go:370: outdated        didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:385: outdated        logins refused after the first=0 []  lines with the code=1 ["18:02:38.757 [Client ERROR] Client outdated (405) connect failure (client version: X)"]
+=== NAME  TestProofOffline/handshake/1
+    offline_proof_test.go:370: handshake       didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=0
+=== NAME  TestProofOffline/ban/1
+    offline_proof_test.go:370: ban             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:385: ban             logins refused after the first=0 []  lines with the code=0 []
+=== NAME  TestProofOffline/healthy/1
+    offline_proof_test.go:370: healthy         stayed connected          new connections=0  waiting message stored=0  then next send=sent (reached the server=1)  most at once=1
+=== NAME  TestProofOffline/515/1
+    offline_proof_test.go:370: 515             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+=== NAME  TestProofOffline/send/1
+    offline_proof_test.go:370: send            didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+=== NAME  TestProofOffline/handshake/2
+    offline_proof_test.go:370: handshake       didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=0
+=== NAME  TestProofOffline/ban-negative/2
+    offline_proof_test.go:370: ban-negative    didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+=== NAME  TestProofOffline/ban/2
+    offline_proof_test.go:370: ban             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+=== NAME  TestProofOffline/ban-negative/2
+    offline_proof_test.go:385: ban-negative    logins refused after the first=0 []  lines with the code=0 []
+=== NAME  TestProofOffline/ban/2
+    offline_proof_test.go:385: ban             logins refused after the first=0 []  lines with the code=0 []
+=== NAME  TestProofOffline/outdated/2
+    offline_proof_test.go:370: outdated        didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:385: outdated        logins refused after the first=0 []  lines with the code=1 ["18:02:47.738 [Client ERROR] Client outdated (405) connect failure (client version: X)"]
+=== NAME  TestProofOffline/healthy/2
+    offline_proof_test.go:370: healthy         stayed connected          new connections=0  waiting message stored=0  then next send=sent (reached the server=1)  most at once=1
+=== NAME  TestProofOffline/515/2
+    offline_proof_test.go:370: 515             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+=== NAME  TestProofOffline/ban/3
+    offline_proof_test.go:370: ban             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:385: ban             logins refused after the first=0 []  lines with the code=0 []
+=== NAME  TestProofOffline/handshake/3
+    offline_proof_test.go:370: handshake       didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=0
+=== NAME  TestProofOffline/ban-negative/3
+    offline_proof_test.go:370: ban-negative    didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:385: ban-negative    logins refused after the first=0 []  lines with the code=0 []
+=== NAME  TestProofOffline/outdated/3
+    offline_proof_test.go:370: outdated        didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:385: outdated        logins refused after the first=0 []  lines with the code=1 ["18:02:56.796 [Client ERROR] Client outdated (405) connect failure (client version: X)"]
+=== NAME  TestProofOffline/healthy/3
+    offline_proof_test.go:370: healthy         stayed connected          new connections=0  waiting message stored=0  then next send=sent (reached the server=1)  most at once=1
+=== NAME  TestProofOffline/515/3
+    offline_proof_test.go:370: 515             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+=== NAME  TestProofOffline/ban/4
+    offline_proof_test.go:370: ban             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+=== NAME  TestProofOffline/handshake/4
+    offline_proof_test.go:370: handshake       didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=0
+=== NAME  TestProofOffline/ban/4
+    offline_proof_test.go:385: ban             logins refused after the first=0 []  lines with the code=0 []
+=== NAME  TestProofOffline/outdated/4
+    offline_proof_test.go:370: outdated        didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:385: outdated        logins refused after the first=0 []  lines with the code=1 ["18:03:05.704 [Client ERROR] Client outdated (405) connect failure (client version: X)"]
+=== NAME  TestProofOffline/ban-negative/4
+    offline_proof_test.go:370: ban-negative    didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:385: ban-negative    logins refused after the first=0 []  lines with the code=0 []
+=== NAME  TestProofOffline/healthy/4
+    offline_proof_test.go:370: healthy         stayed connected          new connections=0  waiting message stored=0  then next send=sent (reached the server=1)  most at once=1
+=== NAME  TestProofOffline/send/4
+    offline_proof_test.go:370: send            didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+=== NAME  TestProofOffline/515/4
+    offline_proof_test.go:370: 515             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+=== NAME  TestProofOffline/ban-negative/5
+    offline_proof_test.go:370: ban-negative    didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:385: ban-negative    logins refused after the first=0 []  lines with the code=0 []
+=== NAME  TestProofOffline/handshake/5
+    offline_proof_test.go:370: handshake       didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=0
+=== NAME  TestProofOffline/outdated/5
+    offline_proof_test.go:370: outdated        didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:385: outdated        logins refused after the first=0 []  lines with the code=1 ["18:03:14.649 [Client ERROR] Client outdated (405) connect failure (client version: X)"]
+=== NAME  TestProofOffline/ban/5
+    offline_proof_test.go:370: ban             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:385: ban             logins refused after the first=0 []  lines with the code=0 []
+=== NAME  TestProofOffline/healthy/5
+    offline_proof_test.go:370: healthy         stayed connected          new connections=0  waiting message stored=0  then next send=sent (reached the server=1)  most at once=1
+=== NAME  TestProofOffline/515/5
+    offline_proof_test.go:370: 515             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+=== NAME  TestProofOffline/send/5
+    offline_proof_test.go:370: send            didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+=== NAME  TestProofOffline/outdated/6
+    offline_proof_test.go:370: outdated        didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:385: outdated        logins refused after the first=0 []  lines with the code=1 ["18:03:23.620 [Client ERROR] Client outdated (405) connect failure (client version: X)"]
+=== NAME  TestProofOffline/handshake/6
+    offline_proof_test.go:370: handshake       didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=0
+=== NAME  TestProofOffline/ban-negative/6
+    offline_proof_test.go:370: ban-negative    didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+=== NAME  TestProofOffline/ban/6
+    offline_proof_test.go:370: ban             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+=== NAME  TestProofOffline/ban-negative/6
+    offline_proof_test.go:385: ban-negative    logins refused after the first=0 []  lines with the code=0 []
+=== NAME  TestProofOffline/ban/6
+    offline_proof_test.go:385: ban             logins refused after the first=0 []  lines with the code=0 []
+=== NAME  TestProofOffline/healthy/6
+    offline_proof_test.go:370: healthy         stayed connected          new connections=0  waiting message stored=0  then next send=sent (reached the server=1)  most at once=1
+=== NAME  TestProofOffline/send/6
+    offline_proof_test.go:370: send            didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+=== NAME  TestProofOffline/515/6
+    offline_proof_test.go:370: 515             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+=== NAME  TestProofOffline/send/2
+    offline_proof_test.go:370: send            didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+=== NAME  TestProofOffline/send/3
+    offline_proof_test.go:370: send            didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+=== NAME  TestProofOffline/400/1
+    offline_proof_test.go:370: 400             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:385: 400             logins refused after the first=0 []  lines with the code=0 []
+=== NAME  TestProofOffline/ban-longer/1
+    offline_proof_test.go:370: ban-longer      didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:385: ban-longer      logins refused after the first=0 []  lines with the code=0 []
+=== NAME  TestProofOffline/409/1
+    offline_proof_test.go:370: 409             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:385: 409             logins refused after the first=0 []  lines with the code=0 []
+=== NAME  TestProofOffline/409/2
+    offline_proof_test.go:370: 409             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:385: 409             logins refused after the first=0 []  lines with the code=0 []
+=== NAME  TestProofOffline/ban-longer/2
+    offline_proof_test.go:370: ban-longer      didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:385: ban-longer      logins refused after the first=0 []  lines with the code=0 []
+=== NAME  TestProofOffline/400/2
+    offline_proof_test.go:370: 400             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:385: 400             logins refused after the first=0 []  lines with the code=0 []
+=== NAME  TestProofOffline/ban-longer/3
+    offline_proof_test.go:370: ban-longer      didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:385: ban-longer      logins refused after the first=0 []  lines with the code=0 []
+=== NAME  TestProofOffline/409/3
+    offline_proof_test.go:370: 409             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:385: 409             logins refused after the first=0 []  lines with the code=0 []
+=== NAME  TestProofOffline/400/3
+    offline_proof_test.go:370: 400             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:385: 400             logins refused after the first=0 []  lines with the code=0 []
+=== NAME  TestProofOffline/400/4
+    offline_proof_test.go:370: 400             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+=== NAME  TestProofOffline/409/4
+    offline_proof_test.go:370: 409             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+=== NAME  TestProofOffline/400/4
+    offline_proof_test.go:385: 400             logins refused after the first=0 []  lines with the code=0 []
+=== NAME  TestProofOffline/409/4
+    offline_proof_test.go:385: 409             logins refused after the first=0 []  lines with the code=0 []
+=== NAME  TestProofOffline/ban-longer/4
+    offline_proof_test.go:370: ban-longer      didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:385: ban-longer      logins refused after the first=0 []  lines with the code=0 []
+=== NAME  TestProofOffline/400/5
+    offline_proof_test.go:370: 400             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:385: 400             logins refused after the first=0 []  lines with the code=0 []
+=== NAME  TestProofOffline/409/5
+    offline_proof_test.go:370: 409             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+=== NAME  TestProofOffline/ban-longer/5
+    offline_proof_test.go:370: ban-longer      didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:385: ban-longer      logins refused after the first=0 []  lines with the code=0 []
+=== NAME  TestProofOffline/409/5
+    offline_proof_test.go:385: 409             logins refused after the first=0 []  lines with the code=0 []
+=== NAME  TestProofOffline/400/6
+    offline_proof_test.go:370: 400             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:385: 400             logins refused after the first=0 []  lines with the code=0 []
+=== NAME  TestProofOffline/ban-longer/6
+    offline_proof_test.go:370: ban-longer      didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:385: ban-longer      logins refused after the first=0 []  lines with the code=0 []
+=== NAME  TestProofOffline/409/6
+    offline_proof_test.go:370: 409             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:385: 409             logins refused after the first=0 []  lines with the code=0 []
+--- PASS: TestProofOffline (12.53s)
+    --- PASS: TestProofOffline/auto-reconnect/1 (93.94s)
+    --- PASS: TestProofOffline/auto-reconnect/2 (102.96s)
+    --- PASS: TestProofOffline/auto-reconnect/3 (112.04s)
+    --- PASS: TestProofOffline/auto-reconnect/4 (121.18s)
+    --- PASS: TestProofOffline/auto-reconnect/5 (130.18s)
+    --- PASS: TestProofOffline/auto-reconnect/6 (138.87s)
+    --- PASS: TestProofOffline/ban-negative/1 (199.06s)
+    --- PASS: TestProofOffline/outdated/1 (199.16s)
+    --- PASS: TestProofOffline/handshake/1 (199.16s)
+    --- PASS: TestProofOffline/ban/1 (199.23s)
+    --- PASS: TestProofOffline/healthy/1 (201.00s)
+    --- PASS: TestProofOffline/515/1 (203.92s)
+    --- PASS: TestProofOffline/send/1 (204.02s)
+    --- PASS: TestProofOffline/handshake/2 (207.92s)
+    --- PASS: TestProofOffline/ban-negative/2 (208.03s)
+    --- PASS: TestProofOffline/ban/2 (208.04s)
+    --- PASS: TestProofOffline/outdated/2 (208.15s)
+    --- PASS: TestProofOffline/healthy/2 (209.99s)
+    --- PASS: TestProofOffline/515/2 (212.93s)
+    --- PASS: TestProofOffline/ban/3 (216.99s)
+    --- PASS: TestProofOffline/handshake/3 (217.11s)
+    --- PASS: TestProofOffline/ban-negative/3 (217.11s)
+    --- PASS: TestProofOffline/outdated/3 (217.21s)
+    --- PASS: TestProofOffline/healthy/3 (218.99s)
+    --- PASS: TestProofOffline/515/3 (222.04s)
+    --- PASS: TestProofOffline/handshake/4 (225.96s)
+    --- PASS: TestProofOffline/ban/4 (225.95s)
+    --- PASS: TestProofOffline/outdated/4 (226.08s)
+    --- PASS: TestProofOffline/ban-negative/4 (226.15s)
+    --- PASS: TestProofOffline/healthy/4 (227.86s)
+    --- PASS: TestProofOffline/send/4 (230.87s)
+    --- PASS: TestProofOffline/515/4 (230.88s)
+    --- PASS: TestProofOffline/ban-negative/5 (234.57s)
+    --- PASS: TestProofOffline/handshake/5 (234.84s)
+    --- PASS: TestProofOffline/outdated/5 (235.11s)
+    --- PASS: TestProofOffline/ban/5 (235.21s)
+    --- PASS: TestProofOffline/healthy/5 (236.82s)
+    --- PASS: TestProofOffline/515/5 (239.88s)
+    --- PASS: TestProofOffline/send/5 (240.08s)
+    --- PASS: TestProofOffline/outdated/6 (244.00s)
+    --- PASS: TestProofOffline/handshake/6 (244.04s)
+    --- PASS: TestProofOffline/ban-negative/6 (244.15s)
+    --- PASS: TestProofOffline/ban/6 (244.13s)
+    --- PASS: TestProofOffline/healthy/6 (246.18s)
+    --- PASS: TestProofOffline/send/6 (248.90s)
+    --- PASS: TestProofOffline/515/6 (249.08s)
+    --- PASS: TestProofOffline/send/2 (200.18s)
+    --- PASS: TestProofOffline/send/3 (209.25s)
+    --- PASS: TestProofOffline/400/1 (498.88s)
+    --- PASS: TestProofOffline/ban-longer/1 (498.90s)
+    --- PASS: TestProofOffline/409/1 (499.05s)
+    --- PASS: TestProofOffline/409/2 (508.05s)
+    --- PASS: TestProofOffline/ban-longer/2 (508.11s)
+    --- PASS: TestProofOffline/400/2 (508.14s)
+    --- PASS: TestProofOffline/ban-longer/3 (516.90s)
+    --- PASS: TestProofOffline/409/3 (516.92s)
+    --- PASS: TestProofOffline/400/3 (517.05s)
+    --- PASS: TestProofOffline/400/4 (525.99s)
+    --- PASS: TestProofOffline/409/4 (525.99s)
+    --- PASS: TestProofOffline/ban-longer/4 (526.08s)
+    --- PASS: TestProofOffline/400/5 (534.93s)
+    --- PASS: TestProofOffline/ban-longer/5 (535.08s)
+    --- PASS: TestProofOffline/409/5 (535.08s)
+    --- PASS: TestProofOffline/400/6 (543.90s)
+    --- PASS: TestProofOffline/ban-longer/6 (543.94s)
+    --- PASS: TestProofOffline/409/6 (544.04s)
+PASS

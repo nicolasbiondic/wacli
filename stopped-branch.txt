@@ -1,0 +1,16 @@
+=== RUN   TestProofStoppedReconnect
+    stopped_reconnect_proof_test.go:102: left alone  new connections=2  reaction reached the server=1  next message=sent  incoming message stored=1
+    stopped_reconnect_proof_test.go:102: Ctrl-C      new connections=2  reaction reached the server=0  next message=sent  incoming message stored=1
+    stopped_reconnect_proof_test.go:102: kill -9     new connections=2  reaction reached the server=0  next message=sent  incoming message stored=1
+--- PASS: TestProofStoppedReconnect (170.29s)
+=== RUN   TestProofStoppedReconnect
+    stopped_reconnect_proof_test.go:102: left alone  new connections=2  reaction reached the server=1  next message=sent  incoming message stored=1
+    stopped_reconnect_proof_test.go:102: Ctrl-C      new connections=2  reaction reached the server=0  next message=sent  incoming message stored=1
+    stopped_reconnect_proof_test.go:102: kill -9     new connections=2  reaction reached the server=0  next message=sent  incoming message stored=1
+--- PASS: TestProofStoppedReconnect (170.82s)
+=== RUN   TestProofStoppedReconnect
+    stopped_reconnect_proof_test.go:102: left alone  new connections=2  reaction reached the server=1  next message=sent  incoming message stored=1
+    stopped_reconnect_proof_test.go:102: Ctrl-C      new connections=2  reaction reached the server=0  next message=sent  incoming message stored=1
+    stopped_reconnect_proof_test.go:102: kill -9     new connections=2  reaction reached the server=0  next message=sent  incoming message stored=1
+--- PASS: TestProofStoppedReconnect (170.83s)
+PASS

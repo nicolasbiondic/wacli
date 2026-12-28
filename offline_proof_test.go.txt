@@ -1,0 +1,410 @@
+package wa_test
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"os/exec"
+	"path"
+	"path/filepath"
+	"regexp"
+	"strconv"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/coder/websocket"
+	"github.com/openclaw/wacli/internal/app"
+	"github.com/openclaw/wacli/internal/wa"
+	"go.mau.fi/whatsmeow"
+	waBinary "go.mau.fi/whatsmeow/binary"
+	"go.mau.fi/whatsmeow/types"
+)
+
+// How long a case waits for sync to come back.
+const patience = 180 * time.Second
+
+// buildProofCLI compiles the wacli in $WACLI_SOURCE. It changes three things:
+// the server address and certificate key come from this test, and whatsmeow can
+// pause as its handshake ends, where the "handshake" case needs the close.
+func buildProofCLI(t *testing.T) string {
+	src, dir := os.Getenv("WACLI_SOURCE"), t.TempDir()
+	run := func(args ...string) string {
+		cmd := exec.Command("go", args...)
+		cmd.Dir = src
+		out, err := cmd.CombinedOutput()
+		if err != nil {
+			t.Fatalf("go %v: %v %s", args, err, out)
+		}
+		return strings.TrimSpace(string(out))
+	}
+	replace := map[string]string{}
+	edit := func(file, old, new string) {
+		data, err := os.ReadFile(file)
+		if err != nil || strings.Count(string(data), old) != 1 {
+			t.Fatalf("%s: %v, no single %q", file, err, old)
+		}
+		path := filepath.Join(dir, strconv.Itoa(len(replace))+".go")
+		if err := os.WriteFile(path, []byte(strings.Replace(string(data), old, new, 1)), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		replace[file] = path
+	}
+	const client = "c.client = whatsmeow.NewClient(deviceStore, logger)"
+	edit(filepath.Join(src, "internal/wa/session.go"), client, client+"\n\tuseProofServer(c.client)")
+	helper := filepath.Join(dir, "helper.go")
+	if err := os.WriteFile(helper, fmt.Appendf(nil, `package wa
+import ("os"; "go.mau.fi/whatsmeow")
+func useProofServer(c *whatsmeow.Client) {
+	whatsmeow.WACertPubKey = %#v
+	c.MessengerConfig = &whatsmeow.MessengerConfig{WebsocketURL: "ws://" + os.Getenv("PROOF_SERVER"), BaseURL: "http://" + os.Getenv("PROOF_SERVER")}
+}`, whatsmeow.WACertPubKey), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	replace[filepath.Join(src, "internal/wa/proof_server.go")] = helper
+	// Go doesn't overlay its module cache, so whatsmeow is built from a copy.
+	sdk, mod := filepath.Join(dir, "whatsmeow"), filepath.Join(dir, "go.mod")
+	if err := os.CopyFS(sdk, os.DirFS(run("list", "-m", "-f", "{{.Dir}}", "go.mau.fi/whatsmeow"))); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"go.mod", "go.sum"} {
+		data, err := os.ReadFile(filepath.Join(src, name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, name), data, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	run("mod", "edit", "-replace", "go.mau.fi/whatsmeow="+sdk, mod)
+	handshake := filepath.Join(sdk, "handshake.go")
+	edit(handshake, "\tns, err := nh.Finish(", "\tpauseForProof()\n\tns, err := nh.Finish(")
+	if err := os.Rename(replace[handshake], handshake); err != nil {
+		t.Fatal(err)
+	}
+	delete(replace, handshake)
+	if err := os.WriteFile(filepath.Join(sdk, "proof_pause.go"), []byte(`package whatsmeow
+import ("os"; "time")
+func pauseForProof() { if os.Getenv("PROOF_PAUSE") != "" { time.Sleep(50 * time.Millisecond) } }`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	overlay := filepath.Join(dir, "overlay.json")
+	raw, _ := json.Marshal(map[string]any{"Replace": replace})
+	if err := os.WriteFile(overlay, raw, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	binary := filepath.Join(dir, "wacli")
+	run("build", "-modfile", mod, "-overlay", overlay, "-tags", "sqlite_fts5", "-o", binary, path.Join(run("list", "-m"), "cmd", "wacli"))
+	return binary
+}
+
+// proofServer stands in for WhatsApp for one run of one case.
+type proofServer struct {
+	fixture transportFixture
+
+	mu         sync.Mutex
+	down       bool           // refuse connections with a 503
+	closeEarly bool           // close the next connection as its handshake ends
+	refuse     *waBinary.Node // answer every login with this
+	later      *waBinary.Node // or with this, from the second on
+	refused    []time.Time
+	failLookup func()
+	waiting    []waBinary.Node // delivered at the next login
+	push       chan waBinary.Node
+	logins     []time.Time
+	dials      []time.Time
+	live, peak int
+	received   int
+}
+
+func (s *proofServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	s.mu.Lock()
+	s.dials = append(s.dials, time.Now())
+	down, closeEarly := s.down, s.closeEarly
+	if !down {
+		s.closeEarly = false
+	}
+	s.mu.Unlock()
+	if down {
+		http.Error(w, "synthetic outage", http.StatusServiceUnavailable)
+		return
+	}
+	conn, err := websocket.Accept(w, r, &websocket.AcceptOptions{InsecureSkipVerify: true})
+	if err != nil {
+		return
+	}
+	defer conn.CloseNow()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	peer, err := ownTransportHandshake(ctx, conn, s.fixture.static, s.fixture.cert)
+	if err != nil || closeEarly {
+		return
+	}
+	s.mu.Lock()
+	if refuse := s.refuse; refuse != nil {
+		s.refused = append(s.refused, time.Now())
+		if s.later != nil {
+			s.refuse = s.later
+		}
+		s.mu.Unlock()
+		_ = peer.write(ctx, *refuse)
+		time.Sleep(time.Second)
+		return
+	}
+	s.logins = append(s.logins, time.Now())
+	s.live++
+	s.peak = max(s.peak, s.live)
+	s.mu.Unlock()
+	defer func() { s.mu.Lock(); s.live--; s.mu.Unlock() }()
+	_ = peer.write(ctx, waBinary.Node{Tag: "success", Attrs: waBinary.Attrs{"t": time.Now().Unix(), "lid": types.NewJID("555444", types.HiddenUserServer)}})
+	go func() {
+		select {
+		case n := <-s.push:
+			_ = peer.write(ctx, n)
+			time.Sleep(time.Second)
+			_ = conn.CloseNow()
+		case <-ctx.Done():
+		}
+	}()
+	for {
+		n, err := peer.read(ctx)
+		if err != nil {
+			return
+		}
+		switch n.Tag {
+		case "iq":
+			reply := waBinary.Node{Tag: "iq", Content: recipientIQ(n), Attrs: waBinary.Attrs{"id": n.Attrs["id"], "type": "result", "from": types.ServerJID}}
+			if collection, ok := n.GetOptionalChildByTag("sync", "collection"); ok {
+				result := waBinary.Node{Tag: "collection", Attrs: waBinary.Attrs{"name": collection.Attrs["name"], "has_more_patches": "false"}}
+				reply.Content = []waBinary.Node{{Tag: "sync", Content: []waBinary.Node{result}}}
+			}
+			s.mu.Lock()
+			if usync, ok := n.GetOptionalChildByTag("usync"); ok && usync.Attrs["context"] == "message" && s.failLookup != nil {
+				s.failLookup()
+				s.failLookup = nil
+				reply.Attrs["type"] = "error"
+				reply.Content = []waBinary.Node{{Tag: "error", Attrs: waBinary.Attrs{"code": "500", "text": "synthetic"}}}
+			}
+			var waiting []waBinary.Node
+			if n.Attrs["xmlns"] == "passive" {
+				waiting, s.waiting = s.waiting, nil
+			}
+			s.mu.Unlock()
+			_ = peer.write(ctx, reply)
+			for _, message := range waiting {
+				_ = peer.write(ctx, message)
+			}
+			if n.Attrs["xmlns"] == "passive" {
+				_ = peer.write(ctx, waBinary.Node{Tag: "ib", Content: []waBinary.Node{{Tag: "offline", Attrs: waBinary.Attrs{"count": len(waiting)}}}})
+			}
+		case "message":
+			if n.Attrs["category"] == "peer" {
+				continue
+			}
+			s.mu.Lock()
+			s.received++
+			s.mu.Unlock()
+			_ = peer.write(ctx, waBinary.Node{Tag: "ack", Attrs: waBinary.Attrs{"class": "message", "id": n.Attrs["id"], "from": n.Attrs["to"], "t": time.Now().Unix()}})
+		}
+	}
+}
+
+func (s *proofServer) set(f func()) { s.mu.Lock(); defer s.mu.Unlock(); f() }
+
+// after counts what happened since a moment, and how long the first took.
+func after(times []time.Time, since time.Time) (int, time.Duration) {
+	n, first := 0, time.Duration(0)
+	for _, at := range times {
+		if at.After(since) {
+			if n++; n == 1 {
+				first = at.Sub(since)
+			}
+		}
+	}
+	return n, first
+}
+
+var clientVersion = regexp.MustCompile(`client version: [0-9.]+`)
+
+// said returns the lines of sync's output that have a code, without whatsmeow's
+// client version, which looks like a phone number.
+func said(out, code string) (lines []string) {
+	has := regexp.MustCompile(`(^|[^.\w])` + code + `\b`)
+	for line := range strings.Lines(out) {
+		if has.MatchString(line) {
+			lines = append(lines, clientVersion.ReplaceAllString(strings.TrimSpace(line), "client version: X"))
+		}
+	}
+	return lines
+}
+
+type proofRun struct {
+	t      *testing.T
+	s      *proofServer
+	binary string
+	dir    string
+	env    []string
+}
+
+func (r *proofRun) start(args ...string) (*exec.Cmd, *bytes.Buffer) {
+	var out bytes.Buffer
+	cmd := exec.CommandContext(r.t.Context(), r.binary, append([]string{"--store", r.dir}, args...)...)
+	cmd.Env = append(append(os.Environ(), "HOME="+r.dir, "WACLI_CONFIG="+filepath.Join(r.dir, "config.json")), r.env...)
+	cmd.Stdout, cmd.Stderr = &out, &out
+	if err := cmd.Start(); err != nil {
+		r.t.Fatal(err)
+	}
+	return cmd, &out
+}
+
+func (r *proofRun) send(text string) string {
+	cmd, out := r.start("--timeout", "20s", "send", "text", "--to", replayRecipient.String(), "--message", text)
+	if cmd.Wait() == nil {
+		return "sent"
+	}
+	if strings.Contains(out.String(), "not connected") {
+		return "not connected"
+	}
+	return "failed: " + strings.ReplaceAll(strings.TrimSpace(out.String()), "\n", " ")
+}
+
+func TestProofOffline(t *testing.T) {
+	fixture := newTransportFixture(t)
+	binary := buildProofCLI(t)
+	failure := func(attrs waBinary.Attrs) *waBinary.Node { return &waBinary.Node{Tag: "failure", Attrs: attrs} }
+	stream := func(code string) *waBinary.Node {
+		return &waBinary.Node{Tag: "stream:error", Attrs: waBinary.Attrs{"code": code}}
+	}
+	for _, tc := range []struct {
+		name   string
+		push   *waBinary.Node // what the server sends to end the connection
+		outage time.Duration  // how long it then refuses connections
+		refuse time.Duration  // how long it then answers every login with push
+		later  *waBinary.Node // or with this, from the second on
+	}{
+		{name: "send"},
+		{name: "handshake"},
+		{name: "515", push: stream("515"), outage: 5 * time.Second},
+		{name: "auto-reconnect", push: stream("503"), outage: 70 * time.Second},
+		{name: "ban", push: failure(waBinary.Attrs{"reason": "402", "code": "101", "expire": "90"})},
+		{name: "ban-longer", push: failure(waBinary.Attrs{"reason": "402", "code": "101", "expire": "90"}), later: failure(waBinary.Attrs{"reason": "402", "code": "101", "expire": "86400"}), refuse: 5 * time.Minute},
+		{name: "ban-negative", push: failure(waBinary.Attrs{"reason": "402", "code": "101", "expire": "-1"})},
+		{name: "outdated", push: failure(waBinary.Attrs{"reason": "405"})},
+		{name: "409", push: failure(waBinary.Attrs{"reason": "409"}), refuse: 5 * time.Minute},
+		{name: "400", push: failure(waBinary.Attrs{"reason": "400"}), refuse: 5 * time.Minute},
+		{name: "healthy"},
+	} {
+		if only := os.Getenv("PROOF_CASES"); only != "" && !strings.Contains(","+only+",", ","+tc.name+",") {
+			continue
+		}
+		for i := range 6 {
+			t.Run(fmt.Sprintf("%s/%d", tc.name, i+1), func(t *testing.T) {
+				t.Parallel()
+				s := &proofServer{fixture: fixture, later: tc.later, push: make(chan waBinary.Node, 1), closeEarly: tc.name == "handshake"}
+				server := httptest.NewServer(s)
+				defer server.CloseClientConnections()
+				r := &proofRun{t: t, s: s, binary: binary, dir: t.TempDir(), env: []string{"PROOF_SERVER=" + strings.TrimPrefix(server.URL, "http://")}}
+				if tc.name == "handshake" {
+					r.env = append(r.env, "PROOF_PAUSE=1")
+				}
+				waiting := pairProofStore(t, r.dir)
+
+				args := []string{"sync", "--follow"}
+				if tc.name == "ban-longer" && i > 2 {
+					args = append(args, "--events")
+				}
+				sync, syncOut := r.start(args...)
+				defer func() {
+					_ = sync.Process.Signal(os.Interrupt)
+					_ = sync.Wait()
+					if t.Failed() {
+						t.Log(syncOut.String())
+					}
+				}()
+				// Each run starts at a different moment of sync's minute.
+				time.Sleep(4*time.Second + time.Duration(i)*9*time.Second)
+
+				ended := time.Now()
+				var since time.Time // when the server would accept sync again
+				switch {
+				case tc.name == "send":
+					s.set(func() { s.failLookup = func() { s.down = true } })
+					if got := r.send("first"); got == "sent" || got == "not connected" {
+						t.Fatalf("the first send should fail its lookup: %s", got)
+					}
+					time.Sleep(5 * time.Second)
+				case tc.push != nil:
+					s.set(func() {
+						if s.down = tc.outage > 0; tc.refuse > 0 {
+							s.refuse = tc.push
+						}
+					})
+					s.push <- *tc.push
+					time.Sleep(max(tc.outage, tc.refuse, 100*time.Millisecond))
+				}
+				since = time.Now()
+				s.set(func() { s.down, s.refuse, s.waiting = false, nil, []waBinary.Node{waiting} })
+
+				back, took := 0, time.Duration(0)
+				for time.Since(since) < patience && (back == 0 || tc.name == "healthy") {
+					time.Sleep(100 * time.Millisecond)
+					s.set(func() { back, took = after(s.logins, since) })
+				}
+				result := "didn't come back in 180s"
+				if back > 0 {
+					result = fmt.Sprintf("back after %3.0fs", took.Seconds())
+				} else if tc.name == "healthy" {
+					result = "stayed connected"
+				}
+				time.Sleep(2 * time.Second)
+				dials := 0
+				s.set(func() { dials, _ = after(s.dials, since) })
+				stored := replayCount(t, r.dir, "wacli.db", "SELECT count(*) FROM messages WHERE msg_id='waiting'")
+				next := r.send("next")
+				s.set(func() {
+					t.Logf("%-14s  %-24s  new connections=%d  waiting message stored=%d  then next send=%s (reached the server=%d)  most at once=%d",
+						tc.name, result, dials, stored, next, s.received, s.peak)
+				})
+				if tc.push == nil || tc.push.Tag != "failure" {
+					return
+				}
+				_ = sync.Process.Signal(os.Interrupt)
+				_ = sync.Wait()
+				at := []string{}
+				s.set(func() {
+					for _, login := range s.refused {
+						at = append(at, fmt.Sprintf("%.0fs", login.Sub(ended).Seconds()))
+					}
+				})
+				lines := said(syncOut.String(), tc.push.Attrs["reason"].(string))
+				t.Logf("%-14s  logins refused after the first=%d %v  lines with the code=%d %q", tc.name, len(at), at, len(lines), lines)
+			})
+		}
+	}
+}
+
+// pairProofStore leaves only session.db, so each version creates its own
+// wacli.db, and returns a message for that device.
+func pairProofStore(t *testing.T, dir string) waBinary.Node {
+	t.Helper()
+	wa.PairedSessionStoreAt(t, filepath.Join(dir, "session.db"))
+	a, err := app.New(app.Options{StoreDir: dir})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := a.OpenWA(); err != nil {
+		t.Fatal(err)
+	}
+	device := wa.RawClient(a.WA().(*wa.Client)).Store
+	message := newTransportSender(t, t.Context(), device, replayChat)("waiting", replayChat, time.Now(), "", "synthetic")
+	a.Close()
+	for _, suffix := range []string{"", "-wal", "-shm"} {
+		_ = os.Remove(filepath.Join(dir, "wacli.db"+suffix))
+	}
+	return message
+}

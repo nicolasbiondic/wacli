@@ -1,0 +1,47 @@
+diff --git a/internal/wa/backlog_transport_test.go b/internal/wa/backlog_transport_test.go
+index 3630f67..c94749b 100644
+--- a/internal/wa/backlog_transport_test.go
++++ b/internal/wa/backlog_transport_test.go
+@@ -65,4 +65,7 @@ type replayAttempt struct {
+ 	sends          int
+ 	early          []string
++	onChange       func()
++	mediaHost      string
++	onIQ           func(waBinary.Node, *waBinary.Node) bool
+ }
+ 
+@@ -99,4 +102,6 @@ func newReplayServer(t *testing.T) *replayServer {
+ 		case <-t.Context().Done():
+ 			return
++		case <-r.Context().Done():
++			return
+ 		}
+ 		defer close(a.done)
+@@ -151,4 +156,27 @@ func newReplayServer(t *testing.T) *replayServer {
+ 			}
+ 			id, _ := n.Attrs["id"].(string)
++			_, patch := n.GetOptionalChildByTag("sync", "collection", "patch")
++			if a.onChange != nil && (patch || n.Tag == "message" && n.Attrs["category"] != "peer" || n.Tag == "receipt" && id == "incoming") {
++				a.onChange()
++			}
++			// The switch below only expects direct messages.
++			if to, _ := n.Attrs["to"].(types.JID); n.Tag == "message" && to.Server == types.GroupServer {
++				a.sends++
++				_ = peer.write(ctx, waBinary.Node{Tag: "ack", Attrs: waBinary.Attrs{"class": "message", "id": id, "from": to, "t": time.Now().Unix()}})
++				continue
++			}
++			if _, ok := n.GetOptionalChildByTag("media_conn"); ok && a.mediaHost != "" {
++				host := waBinary.Node{Tag: "host", Attrs: waBinary.Attrs{"hostname": a.mediaHost}}
++				conn := waBinary.Node{Tag: "media_conn", Attrs: waBinary.Attrs{"auth": "synthetic", "ttl": "300", "auth_ttl": "300", "max_buckets": "1"}, Content: []waBinary.Node{host}}
++				_ = peer.write(ctx, waBinary.Node{Tag: "iq", Attrs: waBinary.Attrs{"id": id, "type": "result", "from": types.ServerJID}, Content: []waBinary.Node{conn}})
++				continue
++			}
++			if n.Tag == "iq" && a.onIQ != nil {
++				reply := waBinary.Node{Tag: "iq", Attrs: waBinary.Attrs{"id": id, "type": "result", "from": types.ServerJID}}
++				if a.onIQ(*n, &reply) {
++					_ = peer.write(ctx, reply)
++					continue
++				}
++			}
+ 			switch n.Tag {
+ 			case "iq":
