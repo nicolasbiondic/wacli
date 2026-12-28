@@ -12,7 +12,9 @@ A local WebSocket server stands in for WhatsApp, and the tests run the `wacli` C
 
 **`TestProofStoppedAfterStored`: a send that is already stored.** `send text --post-send-wait 30s` is stopped once its message is in `wacli.db`. Another `send text --timeout 5s` follows and should go out.
 
-`v0.30.2.txt`, `main.txt`, `before.txt` (this pull request at f15a065, before the last two cases were fixed) and `branch.txt` come from these commands, on Linux. Save `server_hook.patch.txt` and the two `_proof_test.go.txt` files in an empty folder and run them there. The first three versions fail some cases, and their logs say FAIL.
+**`TestProofStoppedUpload`: an upload.** The command is `send file`, `send voice`, `send sticker` or a `send text` with a link, whose preview has a thumbnail. A local HTTPS server takes the upload and serves the linked page. The command is stopped while that server holds its answer, or later, while the WhatsApp server holds its answer to the message. Stopped during the upload, the message should never reach the server. Stopped after that, it should be stored.
+
+`v0.30.2.txt`, `main.txt` and `branch.txt` come from these commands, on Linux. Save `server_hook.patch.txt` and the three `_proof_test.go.txt` files in an empty folder and run them there. The first two versions fail some cases, and their logs say FAIL.
 
 ```
 git clone https://github.com/openclaw/wacli
@@ -20,7 +22,7 @@ cd wacli
 export CGO_CFLAGS=-Wno-error=missing-braces
 proof() {
   git apply ../server_hook.patch.txt
-  for f in stopped_command stopped_waits; do
+  for f in stopped_command stopped_waits stopped_upload; do
     cp ../${f}_proof_test.go.txt internal/wa/${f}_proof_test.go
   done
   go test -tags sqlite_fts5 -count=3 -v -run TestProofStopped github.com/openclaw/wacli/internal/wa > "../$1.txt" 2>&1
@@ -31,6 +33,5 @@ git checkout v0.30.2 && proof v0.30.2
 git checkout 3c79bac && proof main
 
 git fetch https://github.com/nicolasbiondic/wacli fix/keep-started-write
-git checkout f15a065 && proof before
-git checkout d01d82c && proof branch
+git checkout d6c54c2 && proof branch
 ```

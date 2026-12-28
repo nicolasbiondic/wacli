@@ -1,19 +1,26 @@
 diff --git a/internal/wa/backlog_transport_test.go b/internal/wa/backlog_transport_test.go
-index 3630f67..72cd887 100644
+index 3630f67..c94749b 100644
 --- a/internal/wa/backlog_transport_test.go
 +++ b/internal/wa/backlog_transport_test.go
-@@ -65,4 +65,5 @@ type replayAttempt struct {
+@@ -65,4 +65,6 @@ type replayAttempt struct {
  	sends          int
  	early          []string
 +	onChange       func()
++	mediaHost      string
  }
  
-@@ -151,4 +152,8 @@ func newReplayServer(t *testing.T) *replayServer {
+@@ -151,4 +153,14 @@ func newReplayServer(t *testing.T) *replayServer {
  			}
  			id, _ := n.Attrs["id"].(string)
 +			_, patch := n.GetOptionalChildByTag("sync", "collection", "patch")
 +			if a.onChange != nil && (patch || n.Tag == "message" && n.Attrs["category"] != "peer") {
 +				a.onChange()
++			}
++			if _, ok := n.GetOptionalChildByTag("media_conn"); ok && a.mediaHost != "" {
++				host := waBinary.Node{Tag: "host", Attrs: waBinary.Attrs{"hostname": a.mediaHost}}
++				conn := waBinary.Node{Tag: "media_conn", Attrs: waBinary.Attrs{"auth": "synthetic", "ttl": "300", "auth_ttl": "300", "max_buckets": "1"}, Content: []waBinary.Node{host}}
++				_ = peer.write(ctx, waBinary.Node{Tag: "iq", Attrs: waBinary.Attrs{"id": id, "type": "result", "from": types.ServerJID}, Content: []waBinary.Node{conn}})
++				continue
 +			}
  			switch n.Tag {
  			case "iq":

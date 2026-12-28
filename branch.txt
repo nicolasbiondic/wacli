@@ -11,16 +11,38 @@
     stopped_command_proof_test.go:114: chats mute     left alone  reached the server=1  stored=1
     stopped_command_proof_test.go:114: chats mute     Ctrl-C      reached the server=1  stored=1
     stopped_command_proof_test.go:114: chats mute     kill -9     reached the server=1  stored=1
---- PASS: TestProofStoppedCommand (19.93s)
+--- PASS: TestProofStoppedCommand (20.37s)
+=== RUN   TestProofStoppedUpload
+    stopped_upload_proof_test.go:143: send file     left alone         upload canceled=0  message reached the server=1  stored=1
+    stopped_upload_proof_test.go:143: send file     Ctrl-C uploading   upload canceled=1  message reached the server=0  stored=0
+    stopped_upload_proof_test.go:143: send file     kill -9 uploading  upload canceled=1  message reached the server=0  stored=0
+    stopped_upload_proof_test.go:143: send file     Ctrl-C sent        upload canceled=0  message reached the server=1  stored=1
+    stopped_upload_proof_test.go:143: send file     kill -9 sent       upload canceled=0  message reached the server=1  stored=1
+    stopped_upload_proof_test.go:143: send voice    left alone         upload canceled=0  message reached the server=1  stored=1
+    stopped_upload_proof_test.go:143: send voice    Ctrl-C uploading   upload canceled=1  message reached the server=0  stored=0
+    stopped_upload_proof_test.go:143: send voice    kill -9 uploading  upload canceled=1  message reached the server=0  stored=0
+    stopped_upload_proof_test.go:143: send voice    Ctrl-C sent        upload canceled=0  message reached the server=1  stored=1
+    stopped_upload_proof_test.go:143: send voice    kill -9 sent       upload canceled=0  message reached the server=1  stored=1
+    stopped_upload_proof_test.go:143: send sticker  left alone         upload canceled=0  message reached the server=1  stored=1
+    stopped_upload_proof_test.go:143: send sticker  Ctrl-C uploading   upload canceled=1  message reached the server=0  stored=0
+    stopped_upload_proof_test.go:143: send sticker  kill -9 uploading  upload canceled=1  message reached the server=0  stored=0
+    stopped_upload_proof_test.go:143: send sticker  Ctrl-C sent        upload canceled=0  message reached the server=1  stored=1
+    stopped_upload_proof_test.go:143: send sticker  kill -9 sent       upload canceled=0  message reached the server=1  stored=1
+    stopped_upload_proof_test.go:143: send text     left alone         upload canceled=0  message reached the server=1  stored=1
+    stopped_upload_proof_test.go:143: send text     Ctrl-C uploading   upload canceled=1  message reached the server=0  stored=0
+    stopped_upload_proof_test.go:143: send text     kill -9 uploading  upload canceled=1  message reached the server=0  stored=0
+    stopped_upload_proof_test.go:143: send text     Ctrl-C sent        upload canceled=0  message reached the server=1  stored=1
+    stopped_upload_proof_test.go:143: send text     kill -9 sent       upload canceled=0  message reached the server=1  stored=1
+--- PASS: TestProofStoppedUpload (45.17s)
 === RUN   TestProofStoppedWhileWaiting
     stopped_waits_proof_test.go:117: waiting chats mute  left alone  reached the server=1  stored=1
     stopped_waits_proof_test.go:117: waiting chats mute  Ctrl-C      reached the server=0  stored=0
     stopped_waits_proof_test.go:117: waiting chats mute  kill -9     reached the server=0  stored=0
---- PASS: TestProofStoppedWhileWaiting (17.23s)
+--- PASS: TestProofStoppedWhileWaiting (16.97s)
 === RUN   TestProofStoppedAfterStored
     stopped_waits_proof_test.go:163: next send text      Ctrl-C      reached the server=1  stored=1
     stopped_waits_proof_test.go:163: next send text      kill -9     reached the server=1  stored=1
---- PASS: TestProofStoppedAfterStored (7.21s)
+--- PASS: TestProofStoppedAfterStored (6.80s)
 === RUN   TestProofStoppedCommand
     stopped_command_proof_test.go:114: send text      left alone  reached the server=1  stored=1
     stopped_command_proof_test.go:114: send text      Ctrl-C      reached the server=1  stored=1
@@ -34,16 +56,38 @@
     stopped_command_proof_test.go:114: chats mute     left alone  reached the server=1  stored=1
     stopped_command_proof_test.go:114: chats mute     Ctrl-C      reached the server=1  stored=1
     stopped_command_proof_test.go:114: chats mute     kill -9     reached the server=1  stored=1
---- PASS: TestProofStoppedCommand (19.84s)
+--- PASS: TestProofStoppedCommand (19.38s)
+=== RUN   TestProofStoppedUpload
+    stopped_upload_proof_test.go:143: send file     left alone         upload canceled=0  message reached the server=1  stored=1
+    stopped_upload_proof_test.go:143: send file     Ctrl-C uploading   upload canceled=1  message reached the server=0  stored=0
+    stopped_upload_proof_test.go:143: send file     kill -9 uploading  upload canceled=1  message reached the server=0  stored=0
+    stopped_upload_proof_test.go:143: send file     Ctrl-C sent        upload canceled=0  message reached the server=1  stored=1
+    stopped_upload_proof_test.go:143: send file     kill -9 sent       upload canceled=0  message reached the server=1  stored=1
+    stopped_upload_proof_test.go:143: send voice    left alone         upload canceled=0  message reached the server=1  stored=1
+    stopped_upload_proof_test.go:143: send voice    Ctrl-C uploading   upload canceled=1  message reached the server=0  stored=0
+    stopped_upload_proof_test.go:143: send voice    kill -9 uploading  upload canceled=1  message reached the server=0  stored=0
+    stopped_upload_proof_test.go:143: send voice    Ctrl-C sent        upload canceled=0  message reached the server=1  stored=1
+    stopped_upload_proof_test.go:143: send voice    kill -9 sent       upload canceled=0  message reached the server=1  stored=1
+    stopped_upload_proof_test.go:143: send sticker  left alone         upload canceled=0  message reached the server=1  stored=1
+    stopped_upload_proof_test.go:143: send sticker  Ctrl-C uploading   upload canceled=1  message reached the server=0  stored=0
+    stopped_upload_proof_test.go:143: send sticker  kill -9 uploading  upload canceled=1  message reached the server=0  stored=0
+    stopped_upload_proof_test.go:143: send sticker  Ctrl-C sent        upload canceled=0  message reached the server=1  stored=1
+    stopped_upload_proof_test.go:143: send sticker  kill -9 sent       upload canceled=0  message reached the server=1  stored=1
+    stopped_upload_proof_test.go:143: send text     left alone         upload canceled=0  message reached the server=1  stored=1
+    stopped_upload_proof_test.go:143: send text     Ctrl-C uploading   upload canceled=1  message reached the server=0  stored=0
+    stopped_upload_proof_test.go:143: send text     kill -9 uploading  upload canceled=1  message reached the server=0  stored=0
+    stopped_upload_proof_test.go:143: send text     Ctrl-C sent        upload canceled=0  message reached the server=1  stored=1
+    stopped_upload_proof_test.go:143: send text     kill -9 sent       upload canceled=0  message reached the server=1  stored=1
+--- PASS: TestProofStoppedUpload (44.38s)
 === RUN   TestProofStoppedWhileWaiting
     stopped_waits_proof_test.go:117: waiting chats mute  left alone  reached the server=1  stored=1
     stopped_waits_proof_test.go:117: waiting chats mute  Ctrl-C      reached the server=0  stored=0
     stopped_waits_proof_test.go:117: waiting chats mute  kill -9     reached the server=0  stored=0
---- PASS: TestProofStoppedWhileWaiting (17.54s)
+--- PASS: TestProofStoppedWhileWaiting (16.70s)
 === RUN   TestProofStoppedAfterStored
     stopped_waits_proof_test.go:163: next send text      Ctrl-C      reached the server=1  stored=1
     stopped_waits_proof_test.go:163: next send text      kill -9     reached the server=1  stored=1
---- PASS: TestProofStoppedAfterStored (7.04s)
+--- PASS: TestProofStoppedAfterStored (6.66s)
 === RUN   TestProofStoppedCommand
     stopped_command_proof_test.go:114: send text      left alone  reached the server=1  stored=1
     stopped_command_proof_test.go:114: send text      Ctrl-C      reached the server=1  stored=1
@@ -57,15 +101,37 @@
     stopped_command_proof_test.go:114: chats mute     left alone  reached the server=1  stored=1
     stopped_command_proof_test.go:114: chats mute     Ctrl-C      reached the server=1  stored=1
     stopped_command_proof_test.go:114: chats mute     kill -9     reached the server=1  stored=1
---- PASS: TestProofStoppedCommand (20.05s)
+--- PASS: TestProofStoppedCommand (19.28s)
+=== RUN   TestProofStoppedUpload
+    stopped_upload_proof_test.go:143: send file     left alone         upload canceled=0  message reached the server=1  stored=1
+    stopped_upload_proof_test.go:143: send file     Ctrl-C uploading   upload canceled=1  message reached the server=0  stored=0
+    stopped_upload_proof_test.go:143: send file     kill -9 uploading  upload canceled=1  message reached the server=0  stored=0
+    stopped_upload_proof_test.go:143: send file     Ctrl-C sent        upload canceled=0  message reached the server=1  stored=1
+    stopped_upload_proof_test.go:143: send file     kill -9 sent       upload canceled=0  message reached the server=1  stored=1
+    stopped_upload_proof_test.go:143: send voice    left alone         upload canceled=0  message reached the server=1  stored=1
+    stopped_upload_proof_test.go:143: send voice    Ctrl-C uploading   upload canceled=1  message reached the server=0  stored=0
+    stopped_upload_proof_test.go:143: send voice    kill -9 uploading  upload canceled=1  message reached the server=0  stored=0
+    stopped_upload_proof_test.go:143: send voice    Ctrl-C sent        upload canceled=0  message reached the server=1  stored=1
+    stopped_upload_proof_test.go:143: send voice    kill -9 sent       upload canceled=0  message reached the server=1  stored=1
+    stopped_upload_proof_test.go:143: send sticker  left alone         upload canceled=0  message reached the server=1  stored=1
+    stopped_upload_proof_test.go:143: send sticker  Ctrl-C uploading   upload canceled=1  message reached the server=0  stored=0
+    stopped_upload_proof_test.go:143: send sticker  kill -9 uploading  upload canceled=1  message reached the server=0  stored=0
+    stopped_upload_proof_test.go:143: send sticker  Ctrl-C sent        upload canceled=0  message reached the server=1  stored=1
+    stopped_upload_proof_test.go:143: send sticker  kill -9 sent       upload canceled=0  message reached the server=1  stored=1
+    stopped_upload_proof_test.go:143: send text     left alone         upload canceled=0  message reached the server=1  stored=1
+    stopped_upload_proof_test.go:143: send text     Ctrl-C uploading   upload canceled=1  message reached the server=0  stored=0
+    stopped_upload_proof_test.go:143: send text     kill -9 uploading  upload canceled=1  message reached the server=0  stored=0
+    stopped_upload_proof_test.go:143: send text     Ctrl-C sent        upload canceled=0  message reached the server=1  stored=1
+    stopped_upload_proof_test.go:143: send text     kill -9 sent       upload canceled=0  message reached the server=1  stored=1
+--- PASS: TestProofStoppedUpload (44.02s)
 === RUN   TestProofStoppedWhileWaiting
     stopped_waits_proof_test.go:117: waiting chats mute  left alone  reached the server=1  stored=1
     stopped_waits_proof_test.go:117: waiting chats mute  Ctrl-C      reached the server=0  stored=0
     stopped_waits_proof_test.go:117: waiting chats mute  kill -9     reached the server=0  stored=0
---- PASS: TestProofStoppedWhileWaiting (17.14s)
+--- PASS: TestProofStoppedWhileWaiting (16.76s)
 === RUN   TestProofStoppedAfterStored
     stopped_waits_proof_test.go:163: next send text      Ctrl-C      reached the server=1  stored=1
     stopped_waits_proof_test.go:163: next send text      kill -9     reached the server=1  stored=1
---- PASS: TestProofStoppedAfterStored (7.10s)
+--- PASS: TestProofStoppedAfterStored (6.55s)
 PASS
-ok  	github.com/openclaw/wacli/internal/wa	133.111s
+ok  	github.com/openclaw/wacli/internal/wa	263.046s

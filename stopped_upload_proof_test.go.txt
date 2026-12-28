@@ -1,0 +1,149 @@
+package wa_test
+
+import (
+	"bytes"
+	"context"
+	"encoding/pem"
+	"image"
+	"image/png"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	"github.com/openclaw/wacli/internal/app"
+)
+
+// The command is stopped while the media server holds its answer to the
+// upload, or while the WhatsApp server holds its answer to the message.
+func TestProofStoppedUpload(t *testing.T) {
+	var picture bytes.Buffer
+	if err := png.Encode(&picture, image.NewGray(image.Rect(0, 0, 400, 200))); err != nil {
+		t.Fatal(err)
+	}
+	var onUpload atomic.Pointer[func(*http.Request)]
+	media := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// The linked page and its image, for the text.
+		switch r.URL.Path {
+		case "/page":
+			_, _ = io.WriteString(w, `<html><head><meta property="og:title" content="Synthetic"><meta property="og:image" content="/image.png"></head></html>`)
+			return
+		case "/image.png":
+			_, _ = w.Write(picture.Bytes())
+			return
+		}
+		_, _ = io.Copy(io.Discard, r.Body)
+		(*onUpload.Load())(r)
+		_, _ = io.WriteString(w, `{"url":"https://media.invalid/synthetic","direct_path":"/synthetic"}`)
+	}))
+	defer media.Close()
+	// The CLI trusts the media server's certificate through this variable.
+	cert := filepath.Join(t.TempDir(), "media.pem")
+	if err := os.WriteFile(cert, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: media.Certificate().Raw}), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("SSL_CERT_FILE", cert)
+	t.Setenv("WACLI_LINKPREVIEW_ALLOW_CIDRS", "127.0.0.0/8")
+
+	s := newReplayServer(t)
+	binary := s.buildCLI(t)
+	// A 512x512 WebP header is all that the sticker check reads.
+	sticker := "RIFF\x16\x00\x00\x00WEBPVP8X\x0a\x00\x00\x00\x00\x00\x00\x00\xff\x01\x00\xff\x01\x00"
+	for _, command := range []struct{ name, file, data string }{
+		{"send file", "note.txt", "synthetic"},
+		{"send voice", "note.ogg", "OggS synthetic"},
+		{"send sticker", "sticker.webp", sticker},
+		{"send text", "", ""},
+	} {
+		for _, stop := range []struct {
+			name, when string
+			signal     os.Signal
+			want       int
+		}{
+			{"left alone", "", nil, 1},
+			{"Ctrl-C", "uploading", os.Interrupt, 0},
+			{"kill -9", "uploading", os.Kill, 0},
+			{"Ctrl-C", "sent", os.Interrupt, 1},
+			{"kill -9", "sent", os.Kill, 1},
+		} {
+			ctx, cancel := context.WithTimeout(t.Context(), 20*time.Second)
+			p := &waitProof{t: t, ctx: ctx, binary: binary, dir: t.TempDir()}
+			s.archivePatch = nil
+			s.queue(t, p.dir, 0)
+			seed, err := app.New(app.Options{StoreDir: p.dir})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := seed.DB().UpsertChat(replayRecipient.String(), "dm", "Synthetic", time.Now()); err != nil {
+				t.Fatal(err)
+			}
+			seed.Close()
+			content := " --message " + media.URL + "/page"
+			if command.file != "" {
+				path := filepath.Join(p.dir, command.file)
+				if err := os.WriteFile(path, []byte(command.data), 0o600); err != nil {
+					t.Fatal(err)
+				}
+				content = " --file " + path
+			}
+
+			var messages, canceled atomic.Int32
+			held, answer := make(chan struct{}, 2), make(chan struct{})
+			hold := func() {
+				held <- struct{}{}
+				select {
+				case <-answer:
+				case <-ctx.Done():
+				}
+			}
+			upload := func(r *http.Request) {
+				if stop.when != "uploading" {
+					return
+				}
+				hold()
+				if r.Context().Err() != nil {
+					canceled.Add(1)
+				}
+			}
+			onUpload.Store(&upload)
+			s.start(&replayAttempt{dir: p.dir, mediaHost: media.Listener.Addr().String(), onChange: func() {
+				messages.Add(1)
+				if stop.when == "sent" {
+					hold()
+				}
+			}})
+			stopSync := p.follow()
+			var out bytes.Buffer
+			cmd := p.start(&out, command.name+" --to "+replayRecipient.String()+content+" --post-send-wait 0")
+			if stop.signal != nil {
+				select {
+				case <-held:
+				case <-ctx.Done():
+					t.Fatalf("%s never got there: %s %s", command.name, out.String(), p.syncOut.String())
+				}
+				_ = cmd.Process.Signal(stop.signal)
+				_ = cmd.Wait()
+				time.Sleep(500 * time.Millisecond)
+			}
+			close(answer)
+			if stop.signal == nil {
+				if err := cmd.Wait(); err != nil {
+					t.Fatalf("%s: %v %s", command.name, err, out.String())
+				}
+			}
+			stored := p.count("SELECT count(*) FROM messages WHERE from_me=1")
+			stopSync()
+			cancel()
+			when := strings.TrimSpace(stop.name + " " + stop.when)
+			t.Logf("%-12s  %-17s  upload canceled=%d  message reached the server=%d  stored=%d", command.name, when, canceled.Load(), messages.Load(), stored)
+			if int(messages.Load()) != stop.want || stored != stop.want {
+				t.Fail()
+			}
+		}
+	}
+}
