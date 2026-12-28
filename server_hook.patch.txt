@@ -1,0 +1,19 @@
+diff --git a/internal/wa/backlog_transport_test.go b/internal/wa/backlog_transport_test.go
+index 3630f67..72cd887 100644
+--- a/internal/wa/backlog_transport_test.go
++++ b/internal/wa/backlog_transport_test.go
+@@ -65,4 +65,5 @@ type replayAttempt struct {
+ 	sends          int
+ 	early          []string
++	onChange       func()
+ }
+ 
+@@ -151,4 +152,8 @@ func newReplayServer(t *testing.T) *replayServer {
+ 			}
+ 			id, _ := n.Attrs["id"].(string)
++			_, patch := n.GetOptionalChildByTag("sync", "collection", "patch")
++			if a.onChange != nil && (patch || n.Tag == "message" && n.Attrs["category"] != "peer") {
++				a.onChange()
++			}
+ 			switch n.Tag {
+ 			case "iq":

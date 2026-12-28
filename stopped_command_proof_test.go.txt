@@ -1,0 +1,120 @@
+package wa_test
+
+import (
+	"bytes"
+	"context"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/openclaw/wacli/internal/app"
+	"github.com/openclaw/wacli/internal/store"
+)
+
+// `sync --follow` runs and a command hands it a change. The server holds its
+// answer until the command is gone, then accepts the change.
+func TestProofStoppedCommand(t *testing.T) {
+	s := newReplayServer(t)
+	binary := s.buildCLI(t)
+	for _, command := range []struct{ args, stored string }{
+		{"send text --to CHAT --message synthetic --no-preview", "SELECT count(*) FROM messages WHERE from_me=1 AND text='synthetic'"},
+		{"messages edit --chat CHAT --id original --message edited", "SELECT count(*) FROM messages WHERE msg_id='original' AND text='edited'"},
+		{"send react --to CHAT --id original", "SELECT count(*) FROM messages WHERE reaction_to_id='original'"},
+		{"chats mute --chat CHAT --duration 8h", "SELECT count(*) FROM chats WHERE muted_until>0"},
+	} {
+		args := strings.Fields(command.args)
+		name := strings.Join(args[:2], " ")
+		for _, stop := range []struct {
+			name   string
+			signal os.Signal
+		}{{"left alone", nil}, {"Ctrl-C", os.Interrupt}, {"kill -9", os.Kill}} {
+			dir := t.TempDir()
+			ctx, cancel := context.WithTimeout(t.Context(), 20*time.Second)
+			chat := replayRecipient.String()
+			if name == "chats mute" {
+				chat = replayChat.String()
+				seed, _, _ := seedArchiveTransport(t, ctx, s, dir, nil)
+				seed.Close()
+			} else {
+				s.archivePatch = nil
+				s.queue(t, dir, 0)
+				seed, err := app.New(app.Options{StoreDir: dir})
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := seed.DB().UpsertChat(chat, "dm", "Synthetic", time.Now()); err != nil {
+					t.Fatal(err)
+				}
+				if err := seed.DB().UpsertMessage(store.UpsertMessageParams{ChatJID: chat, MsgID: "original", FromMe: true, Timestamp: time.Now(), Text: "original"}); err != nil {
+					t.Fatal(err)
+				}
+				seed.Close()
+			}
+			start := func(out *bytes.Buffer, args ...string) *exec.Cmd {
+				cmd := exec.CommandContext(ctx, binary, append([]string{"--store", dir, "--json"}, args...)...)
+				cmd.Env = append(os.Environ(), "HOME="+dir, "WACLI_CONFIG="+filepath.Join(dir, "config.json"))
+				cmd.Stdout, cmd.Stderr = out, out
+				if err := cmd.Start(); err != nil {
+					t.Fatal(err)
+				}
+				return cmd
+			}
+
+			reached := 0
+			received, answer := make(chan struct{}), make(chan struct{})
+			s.start(&replayAttempt{dir: dir, onChange: func() {
+				if reached++; reached == 1 {
+					close(received)
+				}
+				select {
+				case <-answer:
+				case <-ctx.Done():
+				}
+			}})
+			var syncOut, commandOut bytes.Buffer
+			follow := start(&syncOut, "sync", "--follow")
+			for {
+				if _, err := os.Stat(filepath.Join(dir, ".send.sock")); err == nil {
+					break
+				}
+				if time.Sleep(50 * time.Millisecond); ctx.Err() != nil {
+					t.Fatalf("sync did not start: %s", syncOut.String())
+				}
+			}
+			for i := range args {
+				args[i] = strings.Replace(args[i], "CHAT", chat, 1)
+			}
+			cmd := start(&commandOut, args...)
+			select {
+			case <-received:
+			case <-ctx.Done():
+				t.Fatalf("%s never left: %s %s", name, commandOut.String(), syncOut.String())
+			}
+			if stop.signal != nil {
+				_ = cmd.Process.Signal(stop.signal)
+				_ = cmd.Wait()
+				time.Sleep(500 * time.Millisecond)
+			}
+			close(answer)
+			if stop.signal == nil {
+				if err := cmd.Wait(); err != nil {
+					t.Fatalf("%s: %v %s", name, err, commandOut.String())
+				}
+			}
+			stored := 0
+			for wait := time.Now().Add(3 * time.Second); stored == 0 && time.Now().Before(wait); time.Sleep(50 * time.Millisecond) {
+				stored = replayCount(t, dir, "wacli.db", command.stored)
+			}
+			_ = follow.Process.Signal(os.Interrupt)
+			_ = follow.Wait()
+			cancel()
+			t.Logf("%-13s  %-10s  reached the server=%d  stored=%d", name, stop.name, reached, stored)
+			if reached != 1 || stored != 1 {
+				t.Fail()
+			}
+		}
+	}
+}

@@ -1,0 +1,45 @@
+=== RUN   TestProofStoppedCommand
+    stopped_command_proof_test.go:114: send text      left alone  reached the server=1  stored=1
+    stopped_command_proof_test.go:114: send text      Ctrl-C      reached the server=1  stored=0
+    stopped_command_proof_test.go:114: send text      kill -9     reached the server=1  stored=0
+    stopped_command_proof_test.go:114: messages edit  left alone  reached the server=1  stored=1
+    stopped_command_proof_test.go:114: messages edit  Ctrl-C      reached the server=1  stored=0
+    stopped_command_proof_test.go:114: messages edit  kill -9     reached the server=1  stored=0
+    stopped_command_proof_test.go:114: send react     left alone  reached the server=1  stored=1
+    stopped_command_proof_test.go:114: send react     Ctrl-C      reached the server=1  stored=0
+    stopped_command_proof_test.go:114: send react     kill -9     reached the server=1  stored=0
+    stopped_command_proof_test.go:114: chats mute     left alone  reached the server=1  stored=1
+    stopped_command_proof_test.go:114: chats mute     Ctrl-C      reached the server=1  stored=0
+    stopped_command_proof_test.go:114: chats mute     kill -9     reached the server=1  stored=0
+--- FAIL: TestProofStoppedCommand (45.45s)
+=== RUN   TestProofStoppedCommand
+    stopped_command_proof_test.go:114: send text      left alone  reached the server=1  stored=1
+    stopped_command_proof_test.go:114: send text      Ctrl-C      reached the server=1  stored=0
+    stopped_command_proof_test.go:114: send text      kill -9     reached the server=1  stored=0
+    stopped_command_proof_test.go:114: messages edit  left alone  reached the server=1  stored=1
+    stopped_command_proof_test.go:114: messages edit  Ctrl-C      reached the server=1  stored=0
+    stopped_command_proof_test.go:114: messages edit  kill -9     reached the server=1  stored=0
+    stopped_command_proof_test.go:114: send react     left alone  reached the server=1  stored=1
+    stopped_command_proof_test.go:114: send react     Ctrl-C      reached the server=1  stored=0
+    stopped_command_proof_test.go:114: send react     kill -9     reached the server=1  stored=0
+    stopped_command_proof_test.go:114: chats mute     left alone  reached the server=1  stored=1
+    stopped_command_proof_test.go:114: chats mute     Ctrl-C      reached the server=1  stored=0
+    stopped_command_proof_test.go:114: chats mute     kill -9     reached the server=1  stored=0
+--- FAIL: TestProofStoppedCommand (43.42s)
+=== RUN   TestProofStoppedCommand
+    stopped_command_proof_test.go:114: send text      left alone  reached the server=1  stored=1
+    stopped_command_proof_test.go:114: send text      Ctrl-C      reached the server=1  stored=0
+    stopped_command_proof_test.go:114: send text      kill -9     reached the server=1  stored=0
+    stopped_command_proof_test.go:114: messages edit  left alone  reached the server=1  stored=1
+    stopped_command_proof_test.go:114: messages edit  Ctrl-C      reached the server=1  stored=0
+    stopped_command_proof_test.go:114: messages edit  kill -9     reached the server=1  stored=0
+    stopped_command_proof_test.go:114: send react     left alone  reached the server=1  stored=1
+    stopped_command_proof_test.go:114: send react     Ctrl-C      reached the server=1  stored=0
+    stopped_command_proof_test.go:114: send react     kill -9     reached the server=1  stored=0
+    stopped_command_proof_test.go:114: chats mute     left alone  reached the server=1  stored=1
+    stopped_command_proof_test.go:114: chats mute     Ctrl-C      reached the server=1  stored=0
+    stopped_command_proof_test.go:114: chats mute     kill -9     reached the server=1  stored=0
+--- FAIL: TestProofStoppedCommand (43.60s)
+FAIL
+FAIL	github.com/openclaw/wacli/internal/wa	132.488s
+FAIL
