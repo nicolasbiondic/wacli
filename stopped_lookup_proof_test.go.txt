@@ -1,0 +1,148 @@
+package wa_test
+
+import (
+	"bytes"
+	"context"
+	"encoding/pem"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	"github.com/openclaw/wacli/internal/app"
+	"github.com/openclaw/wacli/internal/store"
+	waBinary "go.mau.fi/whatsmeow/binary"
+)
+
+// The command is stopped while the WhatsApp server holds its answer to a
+// lookup that comes before the message. The answer is a normal one, or for
+// `send react` an error that makes wacli reconnect and try again.
+func TestProofStoppedLookup(t *testing.T) {
+	media := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = io.Copy(io.Discard, r.Body)
+		_, _ = io.WriteString(w, `{"url":"https://media.invalid/synthetic","direct_path":"/synthetic"}`)
+	}))
+	defer media.Close()
+	// The CLI trusts the media server's certificate through this variable.
+	cert := filepath.Join(t.TempDir(), "media.pem")
+	if err := os.WriteFile(cert, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: media.Certificate().Raw}), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("SSL_CERT_FILE", cert)
+
+	s := newReplayServer(t)
+	binary := s.buildCLI(t)
+	for _, command := range []struct {
+		name, args, lookup string
+		fails              bool
+	}{
+		{"send file", "--to LID --file FILE", "message", false},
+		{"send location", "--to PHONE --latitude 1 --longitude 2", "interactive", false},
+		{"send react", "--to LID --id original", "message", true},
+	} {
+		for _, stop := range []struct {
+			name   string
+			signal os.Signal
+		}{{"left alone", nil}, {"Ctrl-C", os.Interrupt}, {"kill -9", os.Kill}} {
+			ctx, cancel := context.WithTimeout(t.Context(), 20*time.Second)
+			p := &waitProof{t: t, ctx: ctx, binary: binary, dir: t.TempDir()}
+			s.archivePatch = nil
+			s.queue(t, p.dir, 0)
+			seed, err := app.New(app.Options{StoreDir: p.dir})
+			if err != nil {
+				t.Fatal(err)
+			}
+			chat := replayRecipient.String()
+			if err := seed.DB().UpsertChat(chat, "dm", "Synthetic", time.Now()); err != nil {
+				t.Fatal(err)
+			}
+			if err := seed.DB().UpsertMessage(store.UpsertMessageParams{ChatJID: chat, MsgID: "original", FromMe: true, Timestamp: time.Now(), Text: "original"}); err != nil {
+				t.Fatal(err)
+			}
+			seed.Close()
+			file := filepath.Join(p.dir, "note.txt")
+			if err := os.WriteFile(file, []byte("synthetic"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+
+			var messages, lookups atomic.Int32
+			held, answer := make(chan struct{}), make(chan struct{})
+			attempt := func() *replayAttempt {
+				return &replayAttempt{dir: p.dir, mediaHost: media.Listener.Addr().String(), onChange: func() { messages.Add(1) }, onIQ: func(query waBinary.Node, reply *waBinary.Node) bool {
+					usync, ok := query.GetOptionalChildByTag("usync")
+					if !ok {
+						return false
+					}
+					registration := usync.Attrs["context"] == "interactive"
+					if registration {
+						user := waBinary.Node{Tag: "user", Attrs: waBinary.Attrs{"jid": replayRecipient, "pn_jid": replayChat}, Content: []waBinary.Node{
+							{Tag: "contact", Attrs: waBinary.Attrs{"type": "in"}, Content: []byte("+" + replayChat.User)},
+						}}
+						reply.Content = []waBinary.Node{{Tag: "usync", Content: []waBinary.Node{{Tag: "list", Content: []waBinary.Node{user}}}}}
+					}
+					if usync.Attrs["context"] != command.lookup || lookups.Add(1) != 1 {
+						return registration
+					}
+					close(held)
+					select {
+					case <-answer:
+					case <-ctx.Done():
+					}
+					if command.fails {
+						reply.Attrs["type"] = "error"
+						reply.Content = []waBinary.Node{{Tag: "error", Attrs: waBinary.Attrs{"code": "500", "text": "synthetic"}}}
+					}
+					return registration || command.fails
+				}}
+			}
+			s.start(attempt())
+			stopSync := p.follow()
+			args := strings.NewReplacer("LID", chat, "PHONE", replayChat.User, "FILE", file).Replace(command.args)
+			var out bytes.Buffer
+			cmd := p.start(&out, command.name+" "+args+" --post-send-wait 0")
+			select {
+			case <-held:
+			case <-ctx.Done():
+				t.Fatalf("%s never got there: %s %s", command.name, out.String(), p.syncOut.String())
+			}
+			if stop.signal != nil {
+				_ = cmd.Process.Signal(stop.signal)
+				_ = cmd.Wait()
+				time.Sleep(500 * time.Millisecond)
+			}
+			// Ready for one more connection, in case sync reconnects.
+			s.start(attempt())
+			close(answer)
+			if stop.signal == nil {
+				if err := cmd.Wait(); err != nil {
+					t.Fatalf("%s: %v %s", command.name, err, out.String())
+				}
+			}
+			stored := p.count("SELECT count(*) FROM messages WHERE from_me=1 AND msg_id<>'original'")
+			reconnected := 1
+			select {
+			case <-s.next:
+				reconnected = 0
+			default:
+			}
+			stopSync()
+			cancel()
+			t.Logf("%-13s  %-10s  reconnected=%d  message reached the server=%d  stored=%d", command.name, stop.name, reconnected, messages.Load(), stored)
+			want, wantReconnected := 0, 0
+			if stop.signal == nil {
+				want = 1
+				if command.fails {
+					wantReconnected = 1
+				}
+			}
+			if int(messages.Load()) != want || stored != want || reconnected != wantReconnected {
+				t.Fail()
+			}
+		}
+	}
+}

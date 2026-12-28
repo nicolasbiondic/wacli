@@ -1,0 +1,107 @@
+package wa_test
+
+import (
+	"bytes"
+	"context"
+	"os"
+	"strings"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	waBinary "go.mau.fi/whatsmeow/binary"
+)
+
+// `send react` fails its device lookup, so sync reconnects to try again. The
+// command is stopped while sync is dialing. Sync should come back: the next
+// message goes out and an incoming one is stored.
+func TestProofStoppedReconnect(t *testing.T) {
+	s := newReplayServer(t)
+	binary := s.buildCLI(t)
+	for _, stop := range []struct {
+		name   string
+		signal os.Signal
+		want   int32
+	}{{"left alone", nil, 1}, {"Ctrl-C", os.Interrupt, 0}, {"kill -9", os.Kill, 0}} {
+		ctx, cancel := context.WithTimeout(t.Context(), 40*time.Second)
+		p := &waitProof{t: t, ctx: ctx, binary: binary, dir: t.TempDir()}
+		s.queue(t, p.dir, 1)
+
+		var messages atomic.Int32
+		incoming := make(chan struct{})
+		attempt := func(fails bool) *replayAttempt {
+			return &replayAttempt{dir: p.dir, afterSend: incoming, done: make(chan struct{}), confirmed: make(chan struct{}), onChange: func() { messages.Add(1) }, onIQ: func(query waBinary.Node, reply *waBinary.Node) bool {
+				usync, ok := query.GetOptionalChildByTag("usync")
+				if !fails || !ok || usync.Attrs["context"] != "message" {
+					return false
+				}
+				reply.Attrs["type"] = "error"
+				reply.Content = []waBinary.Node{{Tag: "error", Attrs: waBinary.Attrs{"code": "500", "text": "synthetic"}}}
+				return true
+			}}
+		}
+		first := attempt(true)
+		s.next <- first
+		stopSync := p.follow()
+		var out bytes.Buffer
+		cmd := p.start(&out, "send react --to "+replayRecipient.String()+" --id original --post-send-wait 0")
+		select {
+		case <-first.done:
+		case <-ctx.Done():
+			t.Fatalf("sync never reconnected: %s %s", out.String(), p.syncOut.String())
+		}
+		// Sync is dialing now, and the server doesn't answer yet.
+		time.Sleep(300 * time.Millisecond)
+		if stop.signal != nil {
+			_ = cmd.Process.Signal(stop.signal)
+			_ = cmd.Wait()
+			time.Sleep(500 * time.Millisecond)
+		}
+		connections := 0
+		waiting := time.After(10 * time.Second)
+	connect:
+		// One connection for the retry. It closes with its request, and then
+		// sync makes its own.
+		for connections < 2 {
+			a := attempt(false)
+			select {
+			case s.next <- a:
+				for len(s.next) > 0 {
+					select {
+					case <-waiting:
+						<-s.next
+						break connect
+					case <-time.After(20 * time.Millisecond):
+					}
+				}
+				connections++
+			case <-waiting:
+				break connect
+			}
+		}
+		if stop.signal == nil {
+			if err := cmd.Wait(); err != nil {
+				t.Fatalf("send react: %v %s", err, out.String())
+			}
+		}
+		time.Sleep(time.Second)
+		reacted := messages.Load()
+		var next bytes.Buffer
+		err := p.start(&next, "send text --no-preview --to "+replayRecipient.String()+" --message next --post-send-wait 0 --timeout 5s").Wait()
+		result := "sent"
+		if err != nil {
+			result = "failed"
+			if strings.Contains(next.String(), "not connected") {
+				result = "not connected"
+			}
+		}
+		close(incoming)
+		stored := p.count("SELECT count(*) FROM messages WHERE msg_id='queued-0000'")
+		stopSync()
+		cancel()
+		t.Logf("%-10s  new connections=%d  reaction reached the server=%d  next message=%s  incoming message stored=%d", stop.name, connections, reacted, result, stored)
+		if reacted != stop.want || result != "sent" || stored != 1 {
+			t.Fail()
+		}
+	}
+}
