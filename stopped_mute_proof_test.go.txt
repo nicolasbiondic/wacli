@@ -1,0 +1,112 @@
+package wa_test
+
+import (
+	"bytes"
+	"context"
+	"os"
+	"slices"
+	"strconv"
+	"testing"
+	"time"
+
+	waBinary "go.mau.fi/whatsmeow/binary"
+	"go.mau.fi/whatsmeow/proto/waServerSync"
+	"google.golang.org/protobuf/proto"
+)
+
+// The server has a `chats mute` and holds its answer until the command is
+// gone. It keeps the change, as WhatsApp does. Then the chat should end up
+// muted here too, after another change or after sync restarts.
+func TestProofStoppedMute(t *testing.T) {
+	s := newReplayServer(t)
+	binary := s.buildCLI(t)
+	muted := "SELECT count(*) FROM chats WHERE muted_until>0 AND jid='" + replayChat.String() + "'"
+	for _, stop := range []struct {
+		name   string
+		signal os.Signal
+	}{{"Ctrl-C", os.Interrupt}, {"kill -9", os.Kill}} {
+		for _, then := range []string{"another change", "sync restarts"} {
+			ctx, cancel := context.WithTimeout(t.Context(), 40*time.Second)
+			p := &waitProof{t: t, ctx: ctx, binary: binary, dir: t.TempDir()}
+			seed, _, other := seedArchiveTransport(t, ctx, s, p.dir, nil)
+			seed.Close()
+
+			// The changes that the server has for this collection, in order.
+			var patches [][]byte
+			held, answer := make(chan struct{}), make(chan struct{})
+			attempt := func() *replayAttempt {
+				return &replayAttempt{dir: p.dir, onIQ: func(query waBinary.Node, reply *waBinary.Node) bool {
+					collection, ok := query.GetOptionalChildByTag("sync", "collection")
+					if !ok || collection.Attrs["name"] != "regular_high" {
+						return false
+					}
+					result := waBinary.Node{Tag: "collection", Attrs: waBinary.Attrs{"name": "regular_high", "has_more_patches": "false"}}
+					if sent, ok := collection.GetOptionalChildByTag("patch"); ok {
+						var patch waServerSync.SyncdPatch
+						if err := proto.Unmarshal(sent.Content.([]byte), &patch); err != nil {
+							t.Error(err)
+						}
+						patch.Version = &waServerSync.SyncdVersion{Version: proto.Uint64(uint64(len(patches) + 1))}
+						data, err := proto.Marshal(&patch)
+						if err != nil {
+							t.Error(err)
+						}
+						if patches = append(patches, data); len(patches) == 1 {
+							close(held)
+							select {
+							case <-answer:
+							case <-ctx.Done():
+							}
+						}
+					} else {
+						from := 0
+						if version, ok := collection.Attrs["version"].(string); ok {
+							from, _ = strconv.Atoi(version)
+						}
+						list := waBinary.Node{Tag: "patches"}
+						var nodes []waBinary.Node
+						for _, data := range slices.Clone(patches)[min(from, len(patches)):] {
+							nodes = append(nodes, waBinary.Node{Tag: "patch", Content: data})
+						}
+						list.Content = nodes
+						result.Content = []waBinary.Node{list}
+					}
+					reply.Content = []waBinary.Node{{Tag: "sync", Content: []waBinary.Node{result}}}
+					return true
+				}}
+			}
+			first := s.start(attempt())
+			stopSync := p.follow()
+			var out bytes.Buffer
+			cmd := p.start(&out, "chats mute --duration 8h --chat "+replayChat.String())
+			select {
+			case <-held:
+			case <-ctx.Done():
+				t.Fatalf("the mute never left: %s %s", out.String(), p.syncOut.String())
+			}
+			_ = cmd.Process.Signal(stop.signal)
+			_ = cmd.Wait()
+			time.Sleep(500 * time.Millisecond)
+			close(answer)
+			before := p.count(muted)
+			if then == "another change" {
+				var next bytes.Buffer
+				if err := p.start(&next, "chats mute --duration 8h --chat "+other.String()).Wait(); err != nil {
+					t.Errorf("the next change failed: %v %s", err, next.String())
+				}
+			} else {
+				stopSync()
+				<-first.done
+				s.start(attempt())
+				stopSync = p.follow()
+			}
+			after := p.count(muted)
+			stopSync()
+			cancel()
+			t.Logf("chats mute  %-7s  muted here once the server answered=%d  after %s=%d", stop.name, before, then, after)
+			if after != 1 {
+				t.Fail()
+			}
+		}
+	}
+}

@@ -59,68 +59,6 @@ func (p *waitProof) count(query string) (n int) {
 	return n
 }
 
-// The server holds its answer to `chats unarchive`, so `chats mute` waits its
-// turn in sync. The mute's command is stopped, then the server answers.
-func TestProofStoppedWhileWaiting(t *testing.T) {
-	s := newReplayServer(t)
-	binary := s.buildCLI(t)
-	for _, stop := range []struct {
-		name   string
-		signal os.Signal
-		want   int
-	}{{"left alone", nil, 1}, {"Ctrl-C", os.Interrupt, 0}, {"kill -9", os.Kill, 0}} {
-		ctx, cancel := context.WithTimeout(t.Context(), 20*time.Second)
-		p := &waitProof{t: t, ctx: ctx, binary: binary, dir: t.TempDir()}
-		seed, _, _ := seedArchiveTransport(t, ctx, s, p.dir, nil)
-		seed.Close()
-
-		var changes atomic.Int32
-		received, answer := make(chan struct{}), make(chan struct{})
-		s.start(&replayAttempt{dir: p.dir, onChange: func() {
-			if changes.Add(1) == 1 {
-				close(received)
-			}
-			select {
-			case <-answer:
-			case <-ctx.Done():
-			}
-		}})
-		stopSync := p.follow()
-		var firstOut, muteOut bytes.Buffer
-		first := p.start(&firstOut, "chats unarchive --chat "+replayChat.String())
-		select {
-		case <-received:
-		case <-ctx.Done():
-			t.Fatalf("unarchive never left: %s %s", firstOut.String(), p.syncOut.String())
-		}
-		mute := p.start(&muteOut, "chats mute --duration 8h --chat "+replayChat.String())
-		time.Sleep(time.Second)
-		if stop.signal != nil {
-			_ = mute.Process.Signal(stop.signal)
-			_ = mute.Wait()
-			time.Sleep(500 * time.Millisecond)
-		}
-		close(answer)
-		if err := first.Wait(); err != nil {
-			t.Fatalf("unarchive: %v %s", err, firstOut.String())
-		}
-		if stop.signal == nil {
-			if err := mute.Wait(); err != nil {
-				t.Fatalf("mute: %v %s", err, muteOut.String())
-			}
-		}
-		stored := p.count("SELECT count(*) FROM chats WHERE muted_until>0")
-		unarchived := p.count("SELECT count(*) FROM chats WHERE archived=0")
-		stopSync()
-		cancel()
-		reached := int(changes.Load()) - 1
-		t.Logf("waiting chats mute  %-10s  reached the server=%d  stored=%d", stop.name, reached, stored)
-		if reached != stop.want || stored != stop.want || unarchived != 1 {
-			t.Fail()
-		}
-	}
-}
-
 // A send with --post-send-wait 30s is stopped once its message is stored. The
 // next send has 5 seconds to go out.
 func TestProofStoppedAfterStored(t *testing.T) {
