@@ -1,0 +1,274 @@
+package wa_test
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"encoding/pem"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/openclaw/wacli/internal/app"
+	"github.com/openclaw/wacli/internal/store"
+	waBinary "go.mau.fi/whatsmeow/binary"
+	"go.mau.fi/whatsmeow/types"
+	"go.mau.fi/whatsmeow/util/keys"
+)
+
+// queryLog keeps the queries of one command, before and after its message.
+type queryLog struct {
+	sync.Mutex
+	before, after []string
+	messages      int
+	last          time.Time
+}
+
+func (l *queryLog) add(name string) {
+	l.Lock()
+	defer l.Unlock()
+	l.last = time.Now()
+	if l.messages > 0 {
+		l.after = append(l.after, name)
+	} else {
+		l.before = append(l.before, name)
+	}
+}
+
+// reset waits until sync is quiet, then starts again.
+func (l *queryLog) reset() {
+	for {
+		l.Lock()
+		if time.Since(l.last) > 400*time.Millisecond {
+			l.before, l.after, l.messages = nil, nil, 0
+			l.Unlock()
+			return
+		}
+		l.Unlock()
+		time.Sleep(20 * time.Millisecond)
+	}
+}
+
+func queryNames(names []string) string {
+	count := map[string]int{}
+	for _, name := range names {
+		count[name]++
+	}
+	var list []string
+	for name, n := range count {
+		list = append(list, strings.Repeat("+"+name, n)[1:])
+	}
+	sort.Strings(list)
+	return strings.Join(list, ",")
+}
+
+// TestProofQueries counts the queries that each kind of send makes, before and after its message
+// reaches the server, handed to sync and on its own.
+func TestProofQueries(t *testing.T) {
+	media := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = io.Copy(io.Discard, r.Body)
+		_, _ = io.WriteString(w, `{"url":"https://media.invalid/synthetic","direct_path":"/synthetic"}`)
+	}))
+	defer media.Close()
+	cert := filepath.Join(t.TempDir(), "media.pem")
+	if err := os.WriteFile(cert, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: media.Certificate().Raw}), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("SSL_CERT_FILE", cert)
+	files := t.TempDir()
+	for name, data := range map[string]string{
+		"note.txt": "synthetic", "note.ogg": "OggS synthetic",
+		"sticker.webp": "RIFF\x16\x00\x00\x00WEBPVP8X\x0a\x00\x00\x00\x00\x00\x00\x00\xff\x01\x00\xff\x01\x00",
+	} {
+		if err := os.WriteFile(filepath.Join(files, name), []byte(data), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	s := newReplayServer(t)
+	binary := s.buildCLI(t)
+	group := types.NewJID("120363000000000001", types.GroupServer)
+	ownLID := types.NewJID("555444", types.HiddenUserServer)
+	commands := []struct{ name, args string }{
+		{"text", "send text --to CHAT --message synthetic --no-preview"},
+		{"file", "send file --to CHAT --file " + files + "/note.txt"},
+		{"voice", "send voice --to CHAT --file " + files + "/note.ogg"},
+		{"sticker", "send sticker --to CHAT --file " + files + "/sticker.webp"},
+		{"location", "send location --to CHAT --latitude 1 --longitude 2"},
+		{"contact", "send contact --to CHAT --name Synthetic --phone " + replayChat.User},
+		{"poll", "send poll --to CHAT --question Q --option a --option b"},
+		{"vote", "poll vote --to CHAT --id POLL --option a"},
+		{"selection", "send select --to CHAT --id buttons --label a"},
+		{"reaction", "send react --to CHAT --id original1"},
+		{"edit", "messages edit --chat CHAT --id original2 --message edited"},
+		{"delete", "messages delete --chat CHAT --id originalN"},
+	}
+	for _, chat := range []struct{ name, to string }{
+		{"number", replayChat.User}, {"number, answered as phone", replayChat.User}, {"LID group", group.String()}, {"phone group", group.String()},
+	} {
+		for _, command := range commands {
+			for _, mode := range []string{"sync", "direct"} {
+				ctx, cancel := context.WithTimeout(t.Context(), 40*time.Second)
+				p := &waitProof{t: t, ctx: ctx, binary: binary, dir: t.TempDir()}
+				s.archivePatch = nil
+				s.queue(t, p.dir, 0)
+				seed, err := app.New(app.Options{StoreDir: p.dir})
+				if err != nil {
+					t.Fatal(err)
+				}
+				isGroup := chat.to == group.String()
+				jid, kind, member := replayChat.String(), "dm", replayChat
+				if isGroup {
+					jid, kind = group.String(), "group"
+				}
+				if chat.name == "LID group" {
+					member = replayRecipient
+				}
+				if err := seed.DB().UpsertChat(jid, kind, "Synthetic", time.Now()); err != nil {
+					t.Fatal(err)
+				}
+				for _, id := range []string{"original1", "original2", "original3", "original4"} {
+					if err := seed.DB().UpsertMessage(store.UpsertMessageParams{ChatJID: jid, MsgID: id, FromMe: true, Timestamp: time.Now(), Text: "original"}); err != nil {
+						t.Fatal(err)
+					}
+				}
+				if err := seed.DB().UpsertMessage(store.UpsertMessageParams{ChatJID: jid, MsgID: "buttons", SenderJID: member.String(), Timestamp: time.Now(), Text: "pick", Buttons: []store.Button{{Type: "list_row", DisplayText: "a", ID: "1", Index: 1}}}); err != nil {
+					t.Fatal(err)
+				}
+				seed.Close()
+
+				log := &queryLog{last: time.Now()}
+				answer := func(query waBinary.Node, reply *waBinary.Node) bool {
+					xmlns, _ := query.Attrs["xmlns"].(string)
+					name := xmlns
+					children := query.GetChildren()
+					switch xmlns {
+					case "w:m":
+						name = "media_conn"
+						reply.Content = []waBinary.Node{{Tag: "media_conn", Attrs: waBinary.Attrs{"auth": "synthetic", "ttl": "300", "auth_ttl": "300", "max_buckets": "1"}, Content: []waBinary.Node{{Tag: "host", Attrs: waBinary.Attrs{"hostname": media.Listener.Addr().String()}}}}}
+					case "w:g2":
+						name = "group"
+						reply.Content = []waBinary.Node{{Tag: "group", Attrs: waBinary.Attrs{"id": group.User, "subject": "New name", "addressing_mode": map[bool]string{true: "lid", false: "pn"}[chat.name == "LID group"]}, Content: []waBinary.Node{
+							{Tag: "participant", Attrs: waBinary.Attrs{"jid": member}},
+						}}}
+					case "usync":
+						usync := query.GetChildByTag("usync")
+						context, _ := usync.Attrs["context"].(string)
+						name = map[string]string{"interactive": "registered", "background": "user_info", "message": "devices"}[context]
+						if name == "" {
+							name = "usync:" + context
+						}
+						var users []waBinary.Node
+						list := usync.GetChildByTag("list")
+						for _, user := range list.GetChildren() {
+							if _, ok := user.GetOptionalChildByTag("contact"); ok {
+								attrs := waBinary.Attrs{"jid": replayRecipient, "pn_jid": replayChat}
+								if chat.name == "number, answered as phone" {
+									attrs = waBinary.Attrs{"jid": replayChat}
+								}
+								users = append(users, waBinary.Node{Tag: "user", Attrs: attrs, Content: []waBinary.Node{{Tag: "contact", Attrs: waBinary.Attrs{"type": "in"}, Content: []byte("+" + replayChat.User)}}})
+								continue
+							}
+							asked, _ := user.Attrs["jid"].(types.JID)
+							content := []waBinary.Node{{Tag: "devices", Content: []waBinary.Node{{Tag: "device-list", Content: []waBinary.Node{{Tag: "device", Attrs: waBinary.Attrs{"id": "0"}}}}}}}
+							switch {
+							case asked == replayChat:
+								content = append(content, waBinary.Node{Tag: "lid", Attrs: waBinary.Attrs{"val": replayRecipient}})
+							case asked.Server == types.DefaultUserServer: // this account
+								content = append(content, waBinary.Node{Tag: "lid", Attrs: waBinary.Attrs{"val": ownLID}})
+							}
+							users = append(users, waBinary.Node{Tag: "user", Attrs: waBinary.Attrs{"jid": asked}, Content: content})
+						}
+						reply.Content = []waBinary.Node{{Tag: "usync", Content: []waBinary.Node{{Tag: "list", Content: users}}}}
+					case "encrypt":
+						key, ok := query.GetOptionalChildByTag("key")
+						if !ok {
+							log.add("prekey_upkeep")
+							return false
+						}
+						name = "prekeys"
+						var users []waBinary.Node
+						for _, user := range key.GetChildren() {
+							identity := keys.NewKeyPair()
+							pre := identity.CreateSignedPreKey(1)
+							users = append(users, waBinary.Node{Tag: "user", Attrs: waBinary.Attrs{"jid": user.Attrs["jid"]}, Content: []waBinary.Node{
+								{Tag: "registration", Content: []byte{0, 0, 0, 1}},
+								{Tag: "identity", Content: identity.Pub[:]},
+								{Tag: "skey", Content: []waBinary.Node{
+									{Tag: "id", Content: []byte{0, 0, 1}}, {Tag: "value", Content: pre.Pub[:]}, {Tag: "signature", Content: pre.Signature[:]},
+								}},
+							}})
+						}
+						reply.Content = []waBinary.Node{{Tag: "list", Content: users}}
+					default:
+						if len(children) > 0 {
+							name += "/" + children[0].Tag
+						}
+						log.add(name)
+						return false
+					}
+					log.add(name)
+					return true
+				}
+				attempt := func() {
+					s.start(&replayAttempt{dir: p.dir, onChange: func() {
+						log.Lock()
+						defer log.Unlock()
+						log.messages++
+						log.last = time.Now()
+					}, onIQ: answer})
+				}
+				run := func(args string) string {
+					if mode == "direct" {
+						attempt()
+					}
+					var out bytes.Buffer
+					if err := p.start(&out, args+" --post-send-wait 0").Wait(); err != nil {
+						t.Errorf("%s, %s, %s: %v %s", command.name, chat.name, mode, err, out.String())
+					}
+					return out.String()
+				}
+				stopSync := func() {}
+				if mode == "sync" {
+					attempt()
+					stopSync = p.follow()
+				}
+				args := strings.Replace(command.args, "CHAT", chat.to, 1)
+				if command.name == "reaction" && isGroup {
+					args += " --sender " + ownLID.String()
+				}
+				if strings.Contains(args, "POLL") {
+					var sent struct {
+						Data struct{ ID string }
+					}
+					raw := run(strings.NewReplacer("CHAT", chat.to).Replace("send poll --to CHAT --question Q --option a --option b"))
+					if i := strings.Index(raw, "{"); i >= 0 {
+						_ = json.NewDecoder(strings.NewReader(raw[i:])).Decode(&sent)
+					}
+					args = strings.Replace(args, "POLL", sent.Data.ID, 1)
+				}
+				rounds := []string{"first", "second"}
+				if mode == "direct" {
+					rounds = rounds[:1]
+				}
+				for i, round := range rounds {
+					log.reset()
+					run(strings.Replace(args, "originalN", []string{"original3", "original4"}[i], 1))
+					time.Sleep(200 * time.Millisecond)
+					log.Lock()
+					t.Logf("%s | %s | %s %s | before: %d %s | after: %d %s | messages: %d", command.name, chat.name, mode, round, len(log.before), queryNames(log.before), len(log.after), queryNames(log.after), log.messages)
+					log.Unlock()
+				}
+				stopSync()
+				cancel()
+			}
+		}
+	}
+}

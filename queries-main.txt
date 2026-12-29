@@ -1,0 +1,148 @@
+=== RUN   TestProofQueries
+    query_count_proof_test.go:266: text | number | sync first | before: 4 devices,prekeys,registered,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: text | number | sync second | before: 1 registered | after: 0  | messages: 1
+    query_count_proof_test.go:266: text | number | direct first | before: 6 devices,passive/active,prekey_upkeep,prekeys,registered,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: file | number | sync first | before: 5 devices,media_conn,prekeys,registered,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: file | number | sync second | before: 1 registered | after: 0  | messages: 1
+    query_count_proof_test.go:266: file | number | direct first | before: 7 devices,media_conn,passive/active,prekey_upkeep,prekeys,registered,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: voice | number | sync first | before: 5 devices,media_conn,prekeys,registered,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: voice | number | sync second | before: 1 registered | after: 0  | messages: 1
+    query_count_proof_test.go:266: voice | number | direct first | before: 7 devices,media_conn,passive/active,prekey_upkeep,prekeys,registered,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: sticker | number | sync first | before: 5 devices,media_conn,prekeys,registered,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: sticker | number | sync second | before: 1 registered | after: 0  | messages: 1
+    query_count_proof_test.go:266: sticker | number | direct first | before: 7 devices,media_conn,passive/active,prekey_upkeep,prekeys,registered,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: location | number | sync first | before: 4 devices,prekeys,registered,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: location | number | sync second | before: 1 registered | after: 0  | messages: 1
+    query_count_proof_test.go:266: location | number | direct first | before: 6 devices,passive/active,prekey_upkeep,prekeys,registered,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: contact | number | sync first | before: 4 devices,prekeys,registered,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: contact | number | sync second | before: 1 registered | after: 0  | messages: 1
+    query_count_proof_test.go:266: contact | number | direct first | before: 6 devices,passive/active,prekey_upkeep,prekeys,registered,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: poll | number | sync first | before: 4 devices,prekeys,registered,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: poll | number | sync second | before: 1 registered | after: 0  | messages: 1
+    query_count_proof_test.go:266: poll | number | direct first | before: 6 devices,passive/active,prekey_upkeep,prekeys,registered,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: vote | number | sync first | before: 1 registered | after: 0  | messages: 1
+    query_count_proof_test.go:266: vote | number | sync second | before: 1 registered | after: 0  | messages: 1
+    query_count_proof_test.go:266: vote | number | direct first | before: 4 devices,passive/active,prekey_upkeep,registered | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: selection | number | sync first | before: 4 devices,prekeys,registered,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: selection | number | sync second | before: 1 registered | after: 0  | messages: 1
+    query_count_proof_test.go:266: selection | number | direct first | before: 6 devices,passive/active,prekey_upkeep,prekeys,registered,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: reaction | number | sync first | before: 4 devices,prekeys,registered,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: reaction | number | sync second | before: 1 registered | after: 0  | messages: 1
+    query_count_proof_test.go:266: reaction | number | direct first | before: 6 devices,passive/active,prekey_upkeep,prekeys,registered,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: edit | number | sync first | before: 3 devices,prekeys,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: edit | number | sync second | before: 0  | after: 0  | messages: 1
+    query_count_proof_test.go:266: edit | number | direct first | before: 5 devices,passive/active,prekey_upkeep,prekeys,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: delete | number | sync first | before: 3 devices,prekeys,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: delete | number | sync second | before: 0  | after: 0  | messages: 1
+    query_count_proof_test.go:266: delete | number | direct first | before: 5 devices,passive/active,prekey_upkeep,prekeys,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: text | number, answered as phone | sync first | before: 4 devices,prekeys,registered,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: text | number, answered as phone | sync second | before: 2 registered,user_info | after: 0  | messages: 1
+    query_count_proof_test.go:266: text | number, answered as phone | direct first | before: 6 devices,passive/active,prekey_upkeep,prekeys,registered,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: file | number, answered as phone | sync first | before: 5 devices,media_conn,prekeys,registered,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: file | number, answered as phone | sync second | before: 2 registered,user_info | after: 0  | messages: 1
+    query_count_proof_test.go:266: file | number, answered as phone | direct first | before: 7 devices,media_conn,passive/active,prekey_upkeep,prekeys,registered,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: voice | number, answered as phone | sync first | before: 5 devices,media_conn,prekeys,registered,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: voice | number, answered as phone | sync second | before: 2 registered,user_info | after: 0  | messages: 1
+    query_count_proof_test.go:266: voice | number, answered as phone | direct first | before: 7 devices,media_conn,passive/active,prekey_upkeep,prekeys,registered,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: sticker | number, answered as phone | sync first | before: 5 devices,media_conn,prekeys,registered,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: sticker | number, answered as phone | sync second | before: 2 registered,user_info | after: 0  | messages: 1
+    query_count_proof_test.go:266: sticker | number, answered as phone | direct first | before: 7 devices,media_conn,passive/active,prekey_upkeep,prekeys,registered,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: location | number, answered as phone | sync first | before: 4 devices,prekeys,registered,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: location | number, answered as phone | sync second | before: 2 registered,user_info | after: 0  | messages: 1
+    query_count_proof_test.go:266: location | number, answered as phone | direct first | before: 6 devices,passive/active,prekey_upkeep,prekeys,registered,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: contact | number, answered as phone | sync first | before: 4 devices,prekeys,registered,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: contact | number, answered as phone | sync second | before: 2 registered,user_info | after: 0  | messages: 1
+    query_count_proof_test.go:266: contact | number, answered as phone | direct first | before: 6 devices,passive/active,prekey_upkeep,prekeys,registered,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: poll | number, answered as phone | sync first | before: 4 devices,prekeys,registered,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: poll | number, answered as phone | sync second | before: 2 registered,user_info | after: 0  | messages: 1
+    query_count_proof_test.go:266: poll | number, answered as phone | direct first | before: 6 devices,passive/active,prekey_upkeep,prekeys,registered,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: vote | number, answered as phone | sync first | before: 2 registered,user_info | after: 0  | messages: 1
+    query_count_proof_test.go:266: vote | number, answered as phone | sync second | before: 2 registered,user_info | after: 0  | messages: 1
+    query_count_proof_test.go:266: vote | number, answered as phone | direct first | before: 5 devices,passive/active,prekey_upkeep,registered,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: selection | number, answered as phone | sync first | before: 4 devices,prekeys,registered,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: selection | number, answered as phone | sync second | before: 2 registered,user_info | after: 0  | messages: 1
+    query_count_proof_test.go:266: selection | number, answered as phone | direct first | before: 6 devices,passive/active,prekey_upkeep,prekeys,registered,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: reaction | number, answered as phone | sync first | before: 4 devices,prekeys,registered,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: reaction | number, answered as phone | sync second | before: 2 registered,user_info | after: 0  | messages: 1
+    query_count_proof_test.go:266: reaction | number, answered as phone | direct first | before: 6 devices,passive/active,prekey_upkeep,prekeys,registered,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: edit | number, answered as phone | sync first | before: 3 devices,prekeys,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: edit | number, answered as phone | sync second | before: 0  | after: 0  | messages: 1
+    query_count_proof_test.go:266: edit | number, answered as phone | direct first | before: 5 devices,passive/active,prekey_upkeep,prekeys,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: delete | number, answered as phone | sync first | before: 3 devices,prekeys,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: delete | number, answered as phone | sync second | before: 0  | after: 0  | messages: 1
+    query_count_proof_test.go:266: delete | number, answered as phone | direct first | before: 5 devices,passive/active,prekey_upkeep,prekeys,user_info | after: 1 privacy/tokens | messages: 1
+    query_count_proof_test.go:266: text | LID group | sync first | before: 3 devices,group,prekeys | after: 1 group | messages: 1
+    query_count_proof_test.go:266: text | LID group | sync second | before: 0  | after: 1 group | messages: 1
+    query_count_proof_test.go:266: text | LID group | direct first | before: 5 devices,group,passive/active,prekey_upkeep,prekeys | after: 1 group | messages: 1
+    query_count_proof_test.go:266: file | LID group | sync first | before: 4 devices,group,media_conn,prekeys | after: 1 group | messages: 1
+    query_count_proof_test.go:266: file | LID group | sync second | before: 0  | after: 1 group | messages: 1
+    query_count_proof_test.go:266: file | LID group | direct first | before: 6 devices,group,media_conn,passive/active,prekey_upkeep,prekeys | after: 1 group | messages: 1
+    query_count_proof_test.go:266: voice | LID group | sync first | before: 4 devices,group,media_conn,prekeys | after: 1 group | messages: 1
+    query_count_proof_test.go:266: voice | LID group | sync second | before: 0  | after: 1 group | messages: 1
+    query_count_proof_test.go:266: voice | LID group | direct first | before: 6 devices,group,media_conn,passive/active,prekey_upkeep,prekeys | after: 1 group | messages: 1
+    query_count_proof_test.go:266: sticker | LID group | sync first | before: 4 devices,group,media_conn,prekeys | after: 1 group | messages: 1
+    query_count_proof_test.go:266: sticker | LID group | sync second | before: 0  | after: 1 group | messages: 1
+    query_count_proof_test.go:266: sticker | LID group | direct first | before: 6 devices,group,media_conn,passive/active,prekey_upkeep,prekeys | after: 1 group | messages: 1
+    query_count_proof_test.go:266: location | LID group | sync first | before: 3 devices,group,prekeys | after: 1 group | messages: 1
+    query_count_proof_test.go:266: location | LID group | sync second | before: 0  | after: 1 group | messages: 1
+    query_count_proof_test.go:266: location | LID group | direct first | before: 5 devices,group,passive/active,prekey_upkeep,prekeys | after: 1 group | messages: 1
+    query_count_proof_test.go:266: contact | LID group | sync first | before: 3 devices,group,prekeys | after: 1 group | messages: 1
+    query_count_proof_test.go:266: contact | LID group | sync second | before: 0  | after: 1 group | messages: 1
+    query_count_proof_test.go:266: contact | LID group | direct first | before: 5 devices,group,passive/active,prekey_upkeep,prekeys | after: 1 group | messages: 1
+    query_count_proof_test.go:266: poll | LID group | sync first | before: 3 devices,group,prekeys | after: 2 group+group | messages: 1
+    query_count_proof_test.go:266: poll | LID group | sync second | before: 1 group | after: 2 group+group | messages: 1
+    query_count_proof_test.go:266: poll | LID group | direct first | before: 5 devices,group,passive/active,prekey_upkeep,prekeys | after: 2 group+group | messages: 1
+    query_count_proof_test.go:266: vote | LID group | sync first | before: 0  | after: 1 group | messages: 1
+    query_count_proof_test.go:266: vote | LID group | sync second | before: 0  | after: 1 group | messages: 1
+    query_count_proof_test.go:266: vote | LID group | direct first | before: 4 devices,group,passive/active,prekey_upkeep | after: 1 group | messages: 1
+    query_count_proof_test.go:266: selection | LID group | sync first | before: 3 devices,group,prekeys | after: 1 group | messages: 1
+    query_count_proof_test.go:266: selection | LID group | sync second | before: 0  | after: 1 group | messages: 1
+    query_count_proof_test.go:266: selection | LID group | direct first | before: 5 devices,group,passive/active,prekey_upkeep,prekeys | after: 1 group | messages: 1
+    query_count_proof_test.go:266: reaction | LID group | sync first | before: 3 devices,group,prekeys | after: 1 group | messages: 1
+    query_count_proof_test.go:266: reaction | LID group | sync second | before: 0  | after: 1 group | messages: 1
+    query_count_proof_test.go:266: reaction | LID group | direct first | before: 5 devices,group,passive/active,prekey_upkeep,prekeys | after: 1 group | messages: 1
+    query_count_proof_test.go:266: edit | LID group | sync first | before: 3 devices,group,prekeys | after: 0  | messages: 1
+    query_count_proof_test.go:266: edit | LID group | sync second | before: 0  | after: 0  | messages: 1
+    query_count_proof_test.go:266: edit | LID group | direct first | before: 5 devices,group,passive/active,prekey_upkeep,prekeys | after: 0  | messages: 1
+    query_count_proof_test.go:266: delete | LID group | sync first | before: 3 devices,group,prekeys | after: 0  | messages: 1
+    query_count_proof_test.go:266: delete | LID group | sync second | before: 0  | after: 0  | messages: 1
+    query_count_proof_test.go:266: delete | LID group | direct first | before: 5 devices,group,passive/active,prekey_upkeep,prekeys | after: 0  | messages: 1
+    query_count_proof_test.go:266: text | phone group | sync first | before: 3 devices,group,prekeys | after: 1 group | messages: 1
+    query_count_proof_test.go:266: text | phone group | sync second | before: 0  | after: 1 group | messages: 1
+    query_count_proof_test.go:266: text | phone group | direct first | before: 5 devices,group,passive/active,prekey_upkeep,prekeys | after: 1 group | messages: 1
+    query_count_proof_test.go:266: file | phone group | sync first | before: 4 devices,group,media_conn,prekeys | after: 1 group | messages: 1
+    query_count_proof_test.go:266: file | phone group | sync second | before: 0  | after: 1 group | messages: 1
+    query_count_proof_test.go:266: file | phone group | direct first | before: 6 devices,group,media_conn,passive/active,prekey_upkeep,prekeys | after: 1 group | messages: 1
+    query_count_proof_test.go:266: voice | phone group | sync first | before: 4 devices,group,media_conn,prekeys | after: 1 group | messages: 1
+    query_count_proof_test.go:266: voice | phone group | sync second | before: 0  | after: 1 group | messages: 1
+    query_count_proof_test.go:266: voice | phone group | direct first | before: 6 devices,group,media_conn,passive/active,prekey_upkeep,prekeys | after: 1 group | messages: 1
+    query_count_proof_test.go:266: sticker | phone group | sync first | before: 4 devices,group,media_conn,prekeys | after: 1 group | messages: 1
+    query_count_proof_test.go:266: sticker | phone group | sync second | before: 0  | after: 1 group | messages: 1
+    query_count_proof_test.go:266: sticker | phone group | direct first | before: 6 devices,group,media_conn,passive/active,prekey_upkeep,prekeys | after: 1 group | messages: 1
+    query_count_proof_test.go:266: location | phone group | sync first | before: 3 devices,group,prekeys | after: 1 group | messages: 1
+    query_count_proof_test.go:266: location | phone group | sync second | before: 0  | after: 1 group | messages: 1
+    query_count_proof_test.go:266: location | phone group | direct first | before: 5 devices,group,passive/active,prekey_upkeep,prekeys | after: 1 group | messages: 1
+    query_count_proof_test.go:266: contact | phone group | sync first | before: 3 devices,group,prekeys | after: 1 group | messages: 1
+    query_count_proof_test.go:266: contact | phone group | sync second | before: 0  | after: 1 group | messages: 1
+    query_count_proof_test.go:266: contact | phone group | direct first | before: 5 devices,group,passive/active,prekey_upkeep,prekeys | after: 1 group | messages: 1
+    query_count_proof_test.go:266: poll | phone group | sync first | before: 3 devices,group,prekeys | after: 2 group+group | messages: 1
+    query_count_proof_test.go:266: poll | phone group | sync second | before: 1 group | after: 2 group+group | messages: 1
+    query_count_proof_test.go:266: poll | phone group | direct first | before: 5 devices,group,passive/active,prekey_upkeep,prekeys | after: 2 group+group | messages: 1
+    query_count_proof_test.go:266: vote | phone group | sync first | before: 0  | after: 1 group | messages: 1
+    query_count_proof_test.go:266: vote | phone group | sync second | before: 0  | after: 1 group | messages: 1
+    query_count_proof_test.go:266: vote | phone group | direct first | before: 4 devices,group,passive/active,prekey_upkeep | after: 1 group | messages: 1
+    query_count_proof_test.go:266: selection | phone group | sync first | before: 3 devices,group,prekeys | after: 1 group | messages: 1
+    query_count_proof_test.go:266: selection | phone group | sync second | before: 0  | after: 1 group | messages: 1
+    query_count_proof_test.go:266: selection | phone group | direct first | before: 5 devices,group,passive/active,prekey_upkeep,prekeys | after: 1 group | messages: 1
+    query_count_proof_test.go:266: reaction | phone group | sync first | before: 3 devices,group,prekeys | after: 1 group | messages: 1
+    query_count_proof_test.go:266: reaction | phone group | sync second | before: 0  | after: 1 group | messages: 1
+    query_count_proof_test.go:266: reaction | phone group | direct first | before: 5 devices,group,passive/active,prekey_upkeep,prekeys | after: 1 group | messages: 1
+    query_count_proof_test.go:266: edit | phone group | sync first | before: 3 devices,group,prekeys | after: 0  | messages: 1
+    query_count_proof_test.go:266: edit | phone group | sync second | before: 0  | after: 0  | messages: 1
+    query_count_proof_test.go:266: edit | phone group | direct first | before: 5 devices,group,passive/active,prekey_upkeep,prekeys | after: 0  | messages: 1
+    query_count_proof_test.go:266: delete | phone group | sync first | before: 3 devices,group,prekeys | after: 0  | messages: 1
+    query_count_proof_test.go:266: delete | phone group | sync second | before: 0  | after: 0  | messages: 1
+    query_count_proof_test.go:266: delete | phone group | direct first | before: 5 devices,group,passive/active,prekey_upkeep,prekeys | after: 0  | messages: 1
+--- PASS: TestProofQueries (110.34s)
+PASS
+ok  	github.com/openclaw/wacli/internal/wa	110.360s

@@ -18,7 +18,9 @@ A local WebSocket server stands in for WhatsApp, and the tests run the `wacli` C
 
 **`TestProofStoppedMute`: a chat change.** This one isn't about the fix. A `chats mute` is stopped while the server holds its answer, and the server keeps the change. The chat should end up muted in `wacli.db` too, after another `chats mute` or after sync restarts.
 
-`v0.30.2.txt`, `main.txt` and `branch.txt` come from these commands, on Linux. Save `server_hook.patch.txt` and the six `_proof_test.go.txt` files in an empty folder and run them there. The first two versions fail some cases, and their logs say FAIL. v0.30.2 already canceled a delete whose command was gone, so it fails that case too.
+**`TestProofQueries`: what each send asks WhatsApp.** No command is stopped here. Each kind of send goes to a phone number, to a group that addresses its members by LID and to one that uses phone numbers. The test counts the queries that reach the server before the message and after it. `sync first` and `sync second` are two sends in a row through the same sync, and `direct first` runs without one. In `number, answered as phone` the registration check returns no LID. `privacy/tokens` is sent by whatsmeow on its own and can land on either side of the message. The results are in `queries-main.txt` and `queries-branch.txt`.
+
+`v0.30.2.txt`, `main.txt` and `branch.txt` come from these commands, on Linux. Save `server_hook.patch.txt` and the seven `_proof_test.go.txt` files in an empty folder and run them there. The first two versions fail some cases, and their logs say FAIL. v0.30.2 already canceled a delete whose command was gone, so it fails that case too.
 
 ```
 git clone https://github.com/openclaw/wacli
@@ -33,9 +35,18 @@ proof() {
   git checkout -q -- . && git clean -fdq internal
 }
 
+queries() {
+  git apply ../server_hook.patch.txt
+  for f in stopped_waits query_count; do
+    cp ../${f}_proof_test.go.txt internal/wa/${f}_proof_test.go
+  done
+  go test -tags sqlite_fts5 -count=1 -timeout 10m -v -run TestProofQueries github.com/openclaw/wacli/internal/wa > "../queries-$1.txt" 2>&1
+  git checkout -q -- . && git clean -fdq internal
+}
+
 git checkout v0.30.2 && proof v0.30.2
-git checkout 3c79bac && proof main
+git checkout 3c79bac && proof main && queries main
 
 git fetch https://github.com/nicolasbiondic/wacli fix/keep-started-write
-git checkout 1e826cf && proof branch
+git checkout 0a67a6c && proof branch && queries branch
 ```
