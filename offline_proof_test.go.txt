@@ -321,12 +321,14 @@ func TestProofOffline(t *testing.T) {
 		later  *waBinary.Node // or with this, from the second on
 	}{
 		{name: "send"},
+		{name: "send-long", outage: 8 * time.Minute},
 		{name: "handshake"},
 		{name: "515", push: stream("515"), outage: 5 * time.Second},
 		{name: "auto-reconnect", push: stream("503"), outage: 70 * time.Second},
 		{name: "ban", push: failure(waBinary.Attrs{"reason": "402", "code": "101", "expire": "90"})},
 		{name: "ban-longer", push: failure(waBinary.Attrs{"reason": "402", "code": "101", "expire": "90"}), later: failure(waBinary.Attrs{"reason": "402", "code": "101", "expire": "86400"}), refuse: 5 * time.Minute},
 		{name: "ban-negative", push: failure(waBinary.Attrs{"reason": "402", "code": "101", "expire": "-1"})},
+		{name: "ban-overflow", push: failure(waBinary.Attrs{"reason": "402", "code": "101", "expire": "20000000000"})},
 		{name: "outdated", push: failure(waBinary.Attrs{"reason": "405"})},
 		{name: "409", push: failure(waBinary.Attrs{"reason": "409"}), refuse: 5 * time.Minute},
 		{name: "400", push: failure(waBinary.Attrs{"reason": "400"}), refuse: 5 * time.Minute},
@@ -364,12 +366,12 @@ func TestProofOffline(t *testing.T) {
 				ended := time.Now()
 				var since time.Time // when the server would accept sync again
 				switch {
-				case tc.name == "send":
+				case strings.HasPrefix(tc.name, "send"):
 					s.set(func() { s.failLookup = func() { s.down = true } })
 					if got := r.send("first"); got == "sent" || got == "not connected" {
 						t.Fatalf("the first send should fail its lookup: %s", got)
 					}
-					time.Sleep(5 * time.Second)
+					time.Sleep(max(tc.outage, 5*time.Second))
 				case tc.push != nil:
 					s.set(func() {
 						if s.down = tc.outage > 0; tc.refuse > 0 {

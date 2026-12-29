@@ -25,51 +25,51 @@
 === PAUSE TestProofOffline/515/6
 === CONT  TestProofOffline/send/1
 === CONT  TestProofOffline/515/1
-=== CONT  TestProofOffline/515/4
-=== CONT  TestProofOffline/515/3
+=== CONT  TestProofOffline/send/4
+=== CONT  TestProofOffline/send/5
 === CONT  TestProofOffline/515/6
 === CONT  TestProofOffline/send/6
-=== CONT  TestProofOffline/send/3
+=== CONT  TestProofOffline/515/4
 === CONT  TestProofOffline/515/5
-=== CONT  TestProofOffline/send/5
-=== CONT  TestProofOffline/515/2
-=== CONT  TestProofOffline/send/4
+=== CONT  TestProofOffline/515/3
 === CONT  TestProofOffline/send/2
+=== CONT  TestProofOffline/515/2
+=== CONT  TestProofOffline/send/3
 === NAME  TestProofOffline/515/1
-    offline_proof_test.go:407: 515             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=sent (reached the server=1)  most at once=1
+    offline_proof_test.go:409: 515             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=sent (reached the server=1)  most at once=1
 === NAME  TestProofOffline/send/1
-    offline_proof_test.go:407: send            didn't come back in 180s  new connections=0  waiting message stored=0  then next send=sent (reached the server=1)  most at once=1
-=== NAME  TestProofOffline/send/2
-    offline_proof_test.go:407: send            didn't come back in 180s  new connections=0  waiting message stored=0  then next send=sent (reached the server=1)  most at once=1
+    offline_proof_test.go:409: send            didn't come back in 180s  new connections=0  waiting message stored=0  then next send=sent (reached the server=1)  most at once=1
 === NAME  TestProofOffline/515/2
-    offline_proof_test.go:407: 515             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=sent (reached the server=1)  most at once=1
+    offline_proof_test.go:409: 515             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=sent (reached the server=1)  most at once=1
+=== NAME  TestProofOffline/send/2
+    offline_proof_test.go:409: send            didn't come back in 180s  new connections=0  waiting message stored=0  then next send=sent (reached the server=1)  most at once=1
 === NAME  TestProofOffline/515/3
-    offline_proof_test.go:407: 515             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=sent (reached the server=1)  most at once=1
+    offline_proof_test.go:409: 515             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=sent (reached the server=1)  most at once=1
 === NAME  TestProofOffline/send/3
-    offline_proof_test.go:407: send            didn't come back in 180s  new connections=0  waiting message stored=0  then next send=sent (reached the server=1)  most at once=1
+    offline_proof_test.go:409: send            didn't come back in 180s  new connections=0  waiting message stored=0  then next send=sent (reached the server=1)  most at once=1
 === NAME  TestProofOffline/send/4
-    offline_proof_test.go:407: send            didn't come back in 180s  new connections=0  waiting message stored=0  then next send=sent (reached the server=1)  most at once=1
+    offline_proof_test.go:409: send            didn't come back in 180s  new connections=0  waiting message stored=0  then next send=sent (reached the server=1)  most at once=1
 === NAME  TestProofOffline/515/4
-    offline_proof_test.go:407: 515             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=sent (reached the server=1)  most at once=1
+    offline_proof_test.go:409: 515             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=sent (reached the server=1)  most at once=1
 === NAME  TestProofOffline/515/5
-    offline_proof_test.go:407: 515             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=sent (reached the server=1)  most at once=1
+    offline_proof_test.go:409: 515             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=sent (reached the server=1)  most at once=1
 === NAME  TestProofOffline/send/5
-    offline_proof_test.go:407: send            didn't come back in 180s  new connections=0  waiting message stored=0  then next send=sent (reached the server=1)  most at once=1
-=== NAME  TestProofOffline/515/6
-    offline_proof_test.go:407: 515             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=sent (reached the server=1)  most at once=1
+    offline_proof_test.go:409: send            didn't come back in 180s  new connections=0  waiting message stored=0  then next send=sent (reached the server=1)  most at once=1
 === NAME  TestProofOffline/send/6
-    offline_proof_test.go:407: send            didn't come back in 180s  new connections=0  waiting message stored=0  then next send=sent (reached the server=1)  most at once=1
---- PASS: TestProofOffline (11.08s)
-    --- PASS: TestProofOffline/515/1 (195.05s)
-    --- PASS: TestProofOffline/send/1 (195.09s)
-    --- PASS: TestProofOffline/send/2 (204.08s)
-    --- PASS: TestProofOffline/515/2 (204.11s)
-    --- PASS: TestProofOffline/515/3 (213.11s)
-    --- PASS: TestProofOffline/send/4 (222.08s)
-    --- PASS: TestProofOffline/515/4 (222.10s)
-    --- PASS: TestProofOffline/515/5 (231.12s)
-    --- PASS: TestProofOffline/send/5 (231.13s)
-    --- PASS: TestProofOffline/send/3 (233.12s)
-    --- PASS: TestProofOffline/515/6 (240.06s)
-    --- PASS: TestProofOffline/send/6 (240.06s)
+    offline_proof_test.go:409: send            didn't come back in 180s  new connections=0  waiting message stored=0  then next send=sent (reached the server=1)  most at once=1
+=== NAME  TestProofOffline/515/6
+    offline_proof_test.go:409: 515             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=sent (reached the server=1)  most at once=1
+--- PASS: TestProofOffline (409.08s)
+    --- PASS: TestProofOffline/515/1 (195.69s)
+    --- PASS: TestProofOffline/send/1 (195.79s)
+    --- PASS: TestProofOffline/515/2 (204.77s)
+    --- PASS: TestProofOffline/send/2 (204.77s)
+    --- PASS: TestProofOffline/515/3 (213.70s)
+    --- PASS: TestProofOffline/send/3 (213.79s)
+    --- PASS: TestProofOffline/send/4 (222.76s)
+    --- PASS: TestProofOffline/515/5 (231.77s)
+    --- PASS: TestProofOffline/send/5 (231.77s)
+    --- PASS: TestProofOffline/515/6 (240.72s)
+    --- PASS: TestProofOffline/515/4 (242.74s)
+    --- PASS: TestProofOffline/send/6 (260.72s)
 PASS

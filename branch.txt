@@ -11,6 +11,18 @@
 === PAUSE TestProofOffline/send/5
 === RUN   TestProofOffline/send/6
 === PAUSE TestProofOffline/send/6
+=== RUN   TestProofOffline/send-long/1
+=== PAUSE TestProofOffline/send-long/1
+=== RUN   TestProofOffline/send-long/2
+=== PAUSE TestProofOffline/send-long/2
+=== RUN   TestProofOffline/send-long/3
+=== PAUSE TestProofOffline/send-long/3
+=== RUN   TestProofOffline/send-long/4
+=== PAUSE TestProofOffline/send-long/4
+=== RUN   TestProofOffline/send-long/5
+=== PAUSE TestProofOffline/send-long/5
+=== RUN   TestProofOffline/send-long/6
+=== PAUSE TestProofOffline/send-long/6
 === RUN   TestProofOffline/handshake/1
 === PAUSE TestProofOffline/handshake/1
 === RUN   TestProofOffline/handshake/2
@@ -83,6 +95,18 @@
 === PAUSE TestProofOffline/ban-negative/5
 === RUN   TestProofOffline/ban-negative/6
 === PAUSE TestProofOffline/ban-negative/6
+=== RUN   TestProofOffline/ban-overflow/1
+=== PAUSE TestProofOffline/ban-overflow/1
+=== RUN   TestProofOffline/ban-overflow/2
+=== PAUSE TestProofOffline/ban-overflow/2
+=== RUN   TestProofOffline/ban-overflow/3
+=== PAUSE TestProofOffline/ban-overflow/3
+=== RUN   TestProofOffline/ban-overflow/4
+=== PAUSE TestProofOffline/ban-overflow/4
+=== RUN   TestProofOffline/ban-overflow/5
+=== PAUSE TestProofOffline/ban-overflow/5
+=== RUN   TestProofOffline/ban-overflow/6
+=== PAUSE TestProofOffline/ban-overflow/6
 === RUN   TestProofOffline/outdated/1
 === PAUSE TestProofOffline/outdated/1
 === RUN   TestProofOffline/outdated/2
@@ -133,307 +157,363 @@
 === PAUSE TestProofOffline/healthy/6
 === CONT  TestProofOffline/send/1
 === CONT  TestProofOffline/ban-longer/4
-=== CONT  TestProofOffline/healthy/6
-=== CONT  TestProofOffline/515/6
+=== CONT  TestProofOffline/outdated/6
+=== CONT  TestProofOffline/outdated/5
+=== CONT  TestProofOffline/outdated/4
+=== CONT  TestProofOffline/400/3
+=== CONT  TestProofOffline/400/2
+=== CONT  TestProofOffline/400/1
+=== CONT  TestProofOffline/ban-overflow/6
+=== CONT  TestProofOffline/handshake/6
+=== CONT  TestProofOffline/400/4
+=== CONT  TestProofOffline/send-long/4
 === CONT  TestProofOffline/outdated/1
-=== CONT  TestProofOffline/ban-longer/2
-=== CONT  TestProofOffline/ban-negative/3
-=== CONT  TestProofOffline/healthy/5
-=== CONT  TestProofOffline/515/5
-=== CONT  TestProofOffline/healthy/4
-=== CONT  TestProofOffline/515/4
-=== CONT  TestProofOffline/healthy/3
-=== CONT  TestProofOffline/healthy/2
 === CONT  TestProofOffline/515/3
-=== CONT  TestProofOffline/healthy/1
+=== CONT  TestProofOffline/ban-overflow/1
+=== CONT  TestProofOffline/auto-reconnect/1
+=== CONT  TestProofOffline/409/6
+=== CONT  TestProofOffline/ban-negative/3
+=== CONT  TestProofOffline/515/6
+=== CONT  TestProofOffline/ban-overflow/3
+=== CONT  TestProofOffline/ban-overflow/2
+=== CONT  TestProofOffline/send-long/5
 === CONT  TestProofOffline/515/2
 === CONT  TestProofOffline/515/1
-=== CONT  TestProofOffline/outdated/5
-=== CONT  TestProofOffline/handshake/6
-=== CONT  TestProofOffline/outdated/4
-=== CONT  TestProofOffline/outdated/3
-=== CONT  TestProofOffline/handshake/5
-=== CONT  TestProofOffline/outdated/2
+=== CONT  TestProofOffline/409/5
+=== CONT  TestProofOffline/409/4
+=== CONT  TestProofOffline/409/3
+=== CONT  TestProofOffline/409/2
+=== CONT  TestProofOffline/409/1
 === CONT  TestProofOffline/ban-negative/6
 === CONT  TestProofOffline/ban-negative/5
 === CONT  TestProofOffline/ban-negative/4
-=== CONT  TestProofOffline/ban/2
-=== CONT  TestProofOffline/ban-longer/3
-=== CONT  TestProofOffline/ban-negative/2
-=== CONT  TestProofOffline/ban-negative/1
-=== CONT  TestProofOffline/ban-longer/6
-=== CONT  TestProofOffline/ban-longer/5
-=== CONT  TestProofOffline/auto-reconnect/4
 === CONT  TestProofOffline/ban/1
-=== CONT  TestProofOffline/auto-reconnect/6
-=== CONT  TestProofOffline/auto-reconnect/5
-=== CONT  TestProofOffline/auto-reconnect/2
-=== CONT  TestProofOffline/auto-reconnect/3
-=== CONT  TestProofOffline/ban/5
+=== CONT  TestProofOffline/ban-longer/3
+=== CONT  TestProofOffline/ban-longer/2
 === CONT  TestProofOffline/ban-longer/1
 === CONT  TestProofOffline/ban/6
-=== CONT  TestProofOffline/send/6
-=== CONT  TestProofOffline/handshake/3
-=== CONT  TestProofOffline/handshake/2
-=== CONT  TestProofOffline/handshake/1
+=== CONT  TestProofOffline/ban/5
 === CONT  TestProofOffline/ban/4
-=== CONT  TestProofOffline/send/4
-=== CONT  TestProofOffline/handshake/4
-=== CONT  TestProofOffline/send/5
-=== CONT  TestProofOffline/send/3
-=== CONT  TestProofOffline/auto-reconnect/1
-=== CONT  TestProofOffline/400/4
-=== CONT  TestProofOffline/400/6
-=== CONT  TestProofOffline/400/3
-=== CONT  TestProofOffline/400/5
 === CONT  TestProofOffline/ban/3
-=== CONT  TestProofOffline/400/2
-=== CONT  TestProofOffline/409/4
-=== CONT  TestProofOffline/send/2
-=== CONT  TestProofOffline/409/6
-=== CONT  TestProofOffline/409/2
-=== CONT  TestProofOffline/409/5
-=== CONT  TestProofOffline/409/3
-=== CONT  TestProofOffline/outdated/6
-=== NAME  TestProofOffline/send/2
-    offline_proof_test.go:407: send            back after  42s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
-=== CONT  TestProofOffline/400/1
-=== NAME  TestProofOffline/ban-negative/2
-    offline_proof_test.go:407: ban-negative    back after  47s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
-    offline_proof_test.go:424: ban-negative    logins refused after the first=0 []  lines with the code=1 ["WhatsApp refused the login (402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books). Next attempt in about 1m0s, then less often, down to once an hour."]
-=== CONT  TestProofOffline/409/1
-=== NAME  TestProofOffline/send/5
-    offline_proof_test.go:407: send            back after  15s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
-=== NAME  TestProofOffline/handshake/2
-    offline_proof_test.go:407: handshake       back after  48s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+=== CONT  TestProofOffline/ban/2
+=== CONT  TestProofOffline/auto-reconnect/2
+=== CONT  TestProofOffline/auto-reconnect/6
+=== CONT  TestProofOffline/auto-reconnect/5
+=== CONT  TestProofOffline/auto-reconnect/4
+=== CONT  TestProofOffline/auto-reconnect/3
+=== CONT  TestProofOffline/handshake/2
+=== CONT  TestProofOffline/handshake/5
+=== CONT  TestProofOffline/handshake/4
+=== CONT  TestProofOffline/handshake/3
+=== CONT  TestProofOffline/ban-longer/6
+=== CONT  TestProofOffline/ban-negative/2
+=== CONT  TestProofOffline/ban-negative/1
+=== CONT  TestProofOffline/healthy/2
+=== CONT  TestProofOffline/healthy/6
+=== CONT  TestProofOffline/healthy/5
+=== CONT  TestProofOffline/healthy/4
+=== CONT  TestProofOffline/healthy/3
+=== CONT  TestProofOffline/ban-longer/5
+=== CONT  TestProofOffline/400/5
+=== CONT  TestProofOffline/healthy/1
+=== CONT  TestProofOffline/400/6
+=== CONT  TestProofOffline/ban-overflow/4
+=== CONT  TestProofOffline/ban-overflow/5
 === NAME  TestProofOffline/ban-negative/1
-    offline_proof_test.go:407: ban-negative    back after  56s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
-=== NAME  TestProofOffline/515/6
-    offline_proof_test.go:407: 515             back after   6s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
-=== NAME  TestProofOffline/ban-negative/1
-    offline_proof_test.go:424: ban-negative    logins refused after the first=0 []  lines with the code=1 ["WhatsApp refused the login (402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books). Next attempt in about 1m0s, then less often, down to once an hour."]
-=== NAME  TestProofOffline/handshake/5
-    offline_proof_test.go:407: handshake       back after  21s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
-=== NAME  TestProofOffline/send/6
-    offline_proof_test.go:407: send            back after   6s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
-=== NAME  TestProofOffline/515/2
-    offline_proof_test.go:407: 515             back after  43s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
-=== NAME  TestProofOffline/515/3
-    offline_proof_test.go:407: 515             back after  34s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
-=== NAME  TestProofOffline/handshake/1
-    offline_proof_test.go:407: handshake       back after  57s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
-=== NAME  TestProofOffline/ban-negative/3
-    offline_proof_test.go:407: ban-negative    back after  38s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
-=== NAME  TestProofOffline/send/3
-    offline_proof_test.go:407: send            back after  33s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
-=== NAME  TestProofOffline/ban-negative/3
-    offline_proof_test.go:424: ban-negative    logins refused after the first=0 []  lines with the code=1 ["WhatsApp refused the login (402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books). Next attempt in about 1m0s, then less often, down to once an hour."]
-=== NAME  TestProofOffline/send/1
-    offline_proof_test.go:407: send            back after  52s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
-=== NAME  TestProofOffline/handshake/4
-    offline_proof_test.go:407: handshake       back after  30s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
-=== NAME  TestProofOffline/515/4
-    offline_proof_test.go:407: 515             back after  25s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
-=== NAME  TestProofOffline/send/4
-    offline_proof_test.go:407: send            back after  25s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
-=== NAME  TestProofOffline/515/5
-    offline_proof_test.go:407: 515             back after  16s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
-=== NAME  TestProofOffline/515/1
-    offline_proof_test.go:407: 515             back after  52s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+    offline_proof_test.go:409: ban-negative    back after  56s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+    offline_proof_test.go:426: ban-negative    logins refused after the first=0 []  lines with the code=1 ["WhatsApp refused the login (402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books). Next attempt in about 1m0s, then less often, down to once an hour."]
+=== CONT  TestProofOffline/515/5
 === NAME  TestProofOffline/handshake/3
-    offline_proof_test.go:407: handshake       back after  39s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+    offline_proof_test.go:409: handshake       back after  39s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+=== CONT  TestProofOffline/515/4
+=== NAME  TestProofOffline/send/1
+    offline_proof_test.go:409: send            back after  52s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+=== CONT  TestProofOffline/outdated/2
+=== NAME  TestProofOffline/handshake/2
+    offline_proof_test.go:409: handshake       back after  48s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+=== CONT  TestProofOffline/outdated/3
+=== NAME  TestProofOffline/515/6
+    offline_proof_test.go:409: 515             back after   7s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+=== CONT  TestProofOffline/send-long/6
 === NAME  TestProofOffline/handshake/6
-    offline_proof_test.go:407: handshake       back after  12s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+    offline_proof_test.go:409: handshake       back after  12s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+=== CONT  TestProofOffline/handshake/1
+=== NAME  TestProofOffline/515/1
+    offline_proof_test.go:409: 515             back after  52s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+=== CONT  TestProofOffline/send/3
+=== NAME  TestProofOffline/ban-negative/3
+    offline_proof_test.go:409: ban-negative    back after  39s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+=== NAME  TestProofOffline/ban-negative/2
+    offline_proof_test.go:409: ban-negative    back after  47s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+    offline_proof_test.go:426: ban-negative    logins refused after the first=0 []  lines with the code=1 ["WhatsApp refused the login (402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books). Next attempt in about 1m0s, then less often, down to once an hour."]
+=== NAME  TestProofOffline/ban-negative/3
+    offline_proof_test.go:426: ban-negative    logins refused after the first=0 []  lines with the code=1 ["WhatsApp refused the login (402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books). Next attempt in about 1m0s, then less often, down to once an hour."]
+=== CONT  TestProofOffline/send-long/3
+=== CONT  TestProofOffline/send-long/2
+=== NAME  TestProofOffline/ban-overflow/2
+    offline_proof_test.go:409: ban-overflow    back after  48s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+    offline_proof_test.go:426: ban-overflow    logins refused after the first=0 []  lines with the code=1 ["WhatsApp refused the login (402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books). Next attempt in about 1m0s, then less often, down to once an hour."]
+=== CONT  TestProofOffline/send-long/1
+=== NAME  TestProofOffline/ban-overflow/3
+    offline_proof_test.go:409: ban-overflow    back after  39s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+=== NAME  TestProofOffline/handshake/4
+    offline_proof_test.go:409: handshake       back after  30s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+=== NAME  TestProofOffline/515/3
+    offline_proof_test.go:409: 515             back after  34s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+=== NAME  TestProofOffline/ban-overflow/3
+    offline_proof_test.go:426: ban-overflow    logins refused after the first=0 []  lines with the code=1 ["WhatsApp refused the login (402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books). Next attempt in about 1m0s, then less often, down to once an hour."]
+=== CONT  TestProofOffline/send/6
+=== CONT  TestProofOffline/send/5
+=== CONT  TestProofOffline/send/4
+=== NAME  TestProofOffline/ban-overflow/1
+    offline_proof_test.go:409: ban-overflow    back after  57s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+    offline_proof_test.go:426: ban-overflow    logins refused after the first=0 []  lines with the code=1 ["WhatsApp refused the login (402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books). Next attempt in about 1m0s, then less often, down to once an hour."]
+=== CONT  TestProofOffline/send/2
+=== NAME  TestProofOffline/handshake/5
+    offline_proof_test.go:409: handshake       back after  21s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+=== NAME  TestProofOffline/515/2
+    offline_proof_test.go:409: 515             back after  43s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
 === NAME  TestProofOffline/auto-reconnect/1
-    offline_proof_test.go:407: auto-reconnect  back after   3s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+    offline_proof_test.go:409: auto-reconnect  back after   3s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
 === NAME  TestProofOffline/auto-reconnect/2
-    offline_proof_test.go:407: auto-reconnect  back after   3s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+    offline_proof_test.go:409: auto-reconnect  back after   3s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
 === NAME  TestProofOffline/auto-reconnect/3
-    offline_proof_test.go:407: auto-reconnect  back after   3s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+    offline_proof_test.go:409: auto-reconnect  back after   3s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
 === NAME  TestProofOffline/auto-reconnect/4
-    offline_proof_test.go:407: auto-reconnect  back after   3s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+    offline_proof_test.go:409: auto-reconnect  back after   3s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
 === NAME  TestProofOffline/auto-reconnect/5
-    offline_proof_test.go:407: auto-reconnect  back after   3s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
-=== NAME  TestProofOffline/ban-negative/5
-    offline_proof_test.go:407: ban-negative    back after  80s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
-    offline_proof_test.go:424: ban-negative    logins refused after the first=0 []  lines with the code=1 ["WhatsApp refused the login (402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books). Next attempt in about 1m0s, then less often, down to once an hour."]
-=== NAME  TestProofOffline/ban/1
-    offline_proof_test.go:407: ban             back after 116s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
-    offline_proof_test.go:424: ban             logins refused after the first=0 []  lines with the code=1 ["WhatsApp refused the login (402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books). Next attempt when the ban ends, in 1m30s."]
-=== NAME  TestProofOffline/ban/3
-    offline_proof_test.go:407: ban             back after  98s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
-    offline_proof_test.go:424: ban             logins refused after the first=0 []  lines with the code=1 ["WhatsApp refused the login (402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books). Next attempt when the ban ends, in 1m30s."]
-=== NAME  TestProofOffline/ban-negative/6
-    offline_proof_test.go:407: ban-negative    back after  72s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
-    offline_proof_test.go:424: ban-negative    logins refused after the first=0 []  lines with the code=1 ["WhatsApp refused the login (402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books). Next attempt in about 1m0s, then less often, down to once an hour."]
+    offline_proof_test.go:409: auto-reconnect  back after   3s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
 === NAME  TestProofOffline/ban-negative/4
-    offline_proof_test.go:407: ban-negative    back after  90s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
-    offline_proof_test.go:424: ban-negative    logins refused after the first=0 []  lines with the code=1 ["WhatsApp refused the login (402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books). Next attempt in about 1m0s, then less often, down to once an hour."]
+    offline_proof_test.go:409: ban-negative    back after  89s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+    offline_proof_test.go:426: ban-negative    logins refused after the first=0 []  lines with the code=1 ["WhatsApp refused the login (402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books). Next attempt in about 1m0s, then less often, down to once an hour."]
+=== NAME  TestProofOffline/ban-negative/6
+    offline_proof_test.go:409: ban-negative    back after  71s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+    offline_proof_test.go:426: ban-negative    logins refused after the first=0 []  lines with the code=1 ["WhatsApp refused the login (402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books). Next attempt in about 1m0s, then less often, down to once an hour."]
+=== NAME  TestProofOffline/ban-overflow/4
+    offline_proof_test.go:409: ban-overflow    back after  89s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+=== NAME  TestProofOffline/ban-overflow/6
+    offline_proof_test.go:409: ban-overflow    back after  72s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+=== NAME  TestProofOffline/ban-overflow/4
+    offline_proof_test.go:426: ban-overflow    logins refused after the first=0 []  lines with the code=1 ["WhatsApp refused the login (402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books). Next attempt in about 1m0s, then less often, down to once an hour."]
+=== NAME  TestProofOffline/ban-overflow/6
+    offline_proof_test.go:426: ban-overflow    logins refused after the first=0 []  lines with the code=1 ["WhatsApp refused the login (402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books). Next attempt in about 1m0s, then less often, down to once an hour."]
 === NAME  TestProofOffline/ban/2
-    offline_proof_test.go:407: ban             back after 108s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
-    offline_proof_test.go:424: ban             logins refused after the first=0 []  lines with the code=1 ["WhatsApp refused the login (402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books). Next attempt when the ban ends, in 1m30s."]
+    offline_proof_test.go:409: ban             back after 108s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+    offline_proof_test.go:426: ban             logins refused after the first=0 []  lines with the code=1 ["WhatsApp refused the login (402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books). Next attempt when the ban ends, in 1m30s."]
+=== NAME  TestProofOffline/ban-negative/5
+    offline_proof_test.go:409: ban-negative    back after  80s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+    offline_proof_test.go:426: ban-negative    logins refused after the first=0 []  lines with the code=1 ["WhatsApp refused the login (402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books). Next attempt in about 1m0s, then less often, down to once an hour."]
+=== NAME  TestProofOffline/ban-overflow/5
+    offline_proof_test.go:409: ban-overflow    back after  81s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+    offline_proof_test.go:426: ban-overflow    logins refused after the first=0 []  lines with the code=1 ["WhatsApp refused the login (402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books). Next attempt in about 1m0s, then less often, down to once an hour."]
+=== NAME  TestProofOffline/ban/1
+    offline_proof_test.go:409: ban             back after 117s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+    offline_proof_test.go:426: ban             logins refused after the first=0 []  lines with the code=1 ["WhatsApp refused the login (402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books). Next attempt when the ban ends, in 1m30s."]
+=== NAME  TestProofOffline/ban/3
+    offline_proof_test.go:409: ban             back after  99s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+    offline_proof_test.go:426: ban             logins refused after the first=0 []  lines with the code=1 ["WhatsApp refused the login (402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books). Next attempt when the ban ends, in 1m30s."]
 === NAME  TestProofOffline/auto-reconnect/6
-    offline_proof_test.go:407: auto-reconnect  back after   3s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
-=== NAME  TestProofOffline/ban/5
-    offline_proof_test.go:407: ban             back after 140s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
-    offline_proof_test.go:424: ban             logins refused after the first=0 []  lines with the code=1 ["WhatsApp refused the login (402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books). Next attempt when the ban ends, in 1m30s."]
+    offline_proof_test.go:409: auto-reconnect  back after   3s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+=== NAME  TestProofOffline/515/5
+    offline_proof_test.go:409: 515             back after  15s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+=== NAME  TestProofOffline/515/4
+    offline_proof_test.go:409: 515             back after  24s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+=== NAME  TestProofOffline/handshake/1
+    offline_proof_test.go:409: handshake       back after  56s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+=== NAME  TestProofOffline/send/3
+    offline_proof_test.go:409: send            back after  33s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+=== NAME  TestProofOffline/send/4
+    offline_proof_test.go:409: send            back after  24s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+=== NAME  TestProofOffline/send/5
+    offline_proof_test.go:409: send            back after  15s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+=== NAME  TestProofOffline/send/6
+    offline_proof_test.go:409: send            back after   6s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+=== NAME  TestProofOffline/send/2
+    offline_proof_test.go:409: send            back after  42s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
 === NAME  TestProofOffline/ban/6
-    offline_proof_test.go:407: ban             back after 132s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
-    offline_proof_test.go:424: ban             logins refused after the first=0 []  lines with the code=1 ["WhatsApp refused the login (402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books). Next attempt when the ban ends, in 1m30s."]
+    offline_proof_test.go:409: ban             back after 131s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+    offline_proof_test.go:426: ban             logins refused after the first=0 []  lines with the code=1 ["WhatsApp refused the login (402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books). Next attempt when the ban ends, in 1m30s."]
 === NAME  TestProofOffline/ban/4
-    offline_proof_test.go:407: ban             back after 149s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
-    offline_proof_test.go:424: ban             logins refused after the first=0 []  lines with the code=1 ["WhatsApp refused the login (402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books). Next attempt when the ban ends, in 1m30s."]
+    offline_proof_test.go:409: ban             back after 149s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+    offline_proof_test.go:426: ban             logins refused after the first=0 []  lines with the code=1 ["WhatsApp refused the login (402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books). Next attempt when the ban ends, in 1m30s."]
+=== NAME  TestProofOffline/ban/5
+    offline_proof_test.go:409: ban             back after 140s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+    offline_proof_test.go:426: ban             logins refused after the first=0 []  lines with the code=1 ["WhatsApp refused the login (402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books). Next attempt when the ban ends, in 1m30s."]
 === NAME  TestProofOffline/outdated/1
-    offline_proof_test.go:407: outdated        didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
-    offline_proof_test.go:424: outdated        logins refused after the first=0 []  lines with the code=2 ["00:32:23.337 [Client ERROR] Client outdated (405) connect failure (client version: X)" "WhatsApp refused the login (405: client is out of date). Update wacli, then restart sync."]
+    offline_proof_test.go:409: outdated        didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:426: outdated        logins refused after the first=0 []  lines with the code=2 ["02:15:39.109 [Client ERROR] Client outdated (405) connect failure (client version: X)" "WhatsApp refused the login (405: client is out of date). Update wacli, then restart sync."]
 === NAME  TestProofOffline/healthy/1
-    offline_proof_test.go:407: healthy         stayed connected          new connections=0  waiting message stored=0  then next send=sent (reached the server=1)  most at once=1
-=== NAME  TestProofOffline/outdated/2
-    offline_proof_test.go:407: outdated        didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
-    offline_proof_test.go:424: outdated        logins refused after the first=0 []  lines with the code=2 ["00:32:32.419 [Client ERROR] Client outdated (405) connect failure (client version: X)" "WhatsApp refused the login (405: client is out of date). Update wacli, then restart sync."]
+    offline_proof_test.go:409: healthy         stayed connected          new connections=0  waiting message stored=0  then next send=sent (reached the server=1)  most at once=1
 === NAME  TestProofOffline/healthy/2
-    offline_proof_test.go:407: healthy         stayed connected          new connections=0  waiting message stored=0  then next send=sent (reached the server=1)  most at once=1
-=== NAME  TestProofOffline/outdated/3
-    offline_proof_test.go:407: outdated        didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
-    offline_proof_test.go:424: outdated        logins refused after the first=0 []  lines with the code=2 ["00:32:41.375 [Client ERROR] Client outdated (405) connect failure (client version: X)" "WhatsApp refused the login (405: client is out of date). Update wacli, then restart sync."]
+    offline_proof_test.go:409: healthy         stayed connected          new connections=0  waiting message stored=0  then next send=sent (reached the server=1)  most at once=1
 === NAME  TestProofOffline/healthy/3
-    offline_proof_test.go:407: healthy         stayed connected          new connections=0  waiting message stored=0  then next send=sent (reached the server=1)  most at once=1
+    offline_proof_test.go:409: healthy         stayed connected          new connections=0  waiting message stored=0  then next send=sent (reached the server=1)  most at once=1
 === NAME  TestProofOffline/outdated/4
-    offline_proof_test.go:407: outdated        didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
-    offline_proof_test.go:424: outdated        logins refused after the first=0 []  lines with the code=2 ["00:32:50.219 [Client ERROR] Client outdated (405) connect failure (client version: X)" "WhatsApp refused the login (405: client is out of date). Update wacli, then restart sync."]
+    offline_proof_test.go:409: outdated        didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:426: outdated        logins refused after the first=0 []  lines with the code=2 ["02:16:05.871 [Client ERROR] Client outdated (405) connect failure (client version: X)" "WhatsApp refused the login (405: client is out of date). Update wacli, then restart sync."]
 === NAME  TestProofOffline/healthy/4
-    offline_proof_test.go:407: healthy         stayed connected          new connections=0  waiting message stored=0  then next send=sent (reached the server=1)  most at once=1
+    offline_proof_test.go:409: healthy         stayed connected          new connections=0  waiting message stored=0  then next send=sent (reached the server=1)  most at once=1
 === NAME  TestProofOffline/outdated/5
-    offline_proof_test.go:407: outdated        didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
-    offline_proof_test.go:424: outdated        logins refused after the first=0 []  lines with the code=2 ["00:32:59.431 [Client ERROR] Client outdated (405) connect failure (client version: X)" "WhatsApp refused the login (405: client is out of date). Update wacli, then restart sync."]
+    offline_proof_test.go:409: outdated        didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:426: outdated        logins refused after the first=0 []  lines with the code=2 ["02:16:14.752 [Client ERROR] Client outdated (405) connect failure (client version: X)" "WhatsApp refused the login (405: client is out of date). Update wacli, then restart sync."]
 === NAME  TestProofOffline/healthy/5
-    offline_proof_test.go:407: healthy         stayed connected          new connections=0  waiting message stored=0  then next send=sent (reached the server=1)  most at once=1
+    offline_proof_test.go:409: healthy         stayed connected          new connections=0  waiting message stored=0  then next send=sent (reached the server=1)  most at once=1
 === NAME  TestProofOffline/outdated/6
-    offline_proof_test.go:407: outdated        didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
-    offline_proof_test.go:424: outdated        logins refused after the first=0 []  lines with the code=2 ["00:33:08.422 [Client ERROR] Client outdated (405) connect failure (client version: X)" "WhatsApp refused the login (405: client is out of date). Update wacli, then restart sync."]
+    offline_proof_test.go:409: outdated        didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:426: outdated        logins refused after the first=0 []  lines with the code=2 ["02:16:23.828 [Client ERROR] Client outdated (405) connect failure (client version: X)" "WhatsApp refused the login (405: client is out of date). Update wacli, then restart sync."]
 === NAME  TestProofOffline/healthy/6
-    offline_proof_test.go:407: healthy         stayed connected          new connections=0  waiting message stored=0  then next send=sent (reached the server=1)  most at once=1
-=== NAME  TestProofOffline/400/2
-    offline_proof_test.go:407: 400             back after 108s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
-    offline_proof_test.go:424: 400             logins refused after the first=2 [48s 168s]  lines with the code=1 ["WhatsApp refused the login (400: unknown error). Next attempt in about 1m0s, then less often, down to once an hour."]
+    offline_proof_test.go:409: healthy         stayed connected          new connections=0  waiting message stored=0  then next send=sent (reached the server=1)  most at once=1
+=== NAME  TestProofOffline/outdated/2
+    offline_proof_test.go:409: outdated        didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:426: outdated        logins refused after the first=0 []  lines with the code=2 ["02:16:53.879 [Client ERROR] Client outdated (405) connect failure (client version: X)" "WhatsApp refused the login (405: client is out of date). Update wacli, then restart sync."]
+=== NAME  TestProofOffline/outdated/3
+    offline_proof_test.go:409: outdated        didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:426: outdated        logins refused after the first=0 []  lines with the code=2 ["02:17:03.223 [Client ERROR] Client outdated (405) connect failure (client version: X)" "WhatsApp refused the login (405: client is out of date). Update wacli, then restart sync."]
 === NAME  TestProofOffline/400/3
-    offline_proof_test.go:407: 400             back after  99s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
-    offline_proof_test.go:424: 400             logins refused after the first=2 [39s 159s]  lines with the code=1 ["WhatsApp refused the login (400: unknown error). Next attempt in about 1m0s, then less often, down to once an hour."]
-=== NAME  TestProofOffline/400/5
-    offline_proof_test.go:407: 400             back after 140s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
-    offline_proof_test.go:424: 400             logins refused after the first=2 [80s 200s]  lines with the code=1 ["WhatsApp refused the login (400: unknown error). Next attempt in about 1m0s, then less often, down to once an hour."]
-=== NAME  TestProofOffline/400/4
-    offline_proof_test.go:407: 400             back after 150s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
-    offline_proof_test.go:424: 400             logins refused after the first=2 [90s 210s]  lines with the code=1 ["WhatsApp refused the login (400: unknown error). Next attempt in about 1m0s, then less often, down to once an hour."]
-=== NAME  TestProofOffline/400/6
-    offline_proof_test.go:407: 400             back after 132s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
-    offline_proof_test.go:424: 400             logins refused after the first=2 [72s 192s]  lines with the code=1 ["WhatsApp refused the login (400: unknown error). Next attempt in about 1m0s, then less often, down to once an hour."]
-=== NAME  TestProofOffline/ban-longer/1
-    offline_proof_test.go:407: ban-longer      didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
-    offline_proof_test.go:424: ban-longer      logins refused after the first=2 [116s 236s]  lines with the code=2 ["WhatsApp refused the login (402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books). Next attempt when the ban ends, in 1m30s." "WhatsApp refused the login (402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books). Next attempt when the ban ends, in 24h0m0s."]
+    offline_proof_test.go:409: 400             back after  98s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+    offline_proof_test.go:426: 400             logins refused after the first=2 [38s 158s]  lines with the code=1 ["WhatsApp refused the login (400: unknown error). Next attempt in about 1m0s, then less often, down to once an hour."]
+=== NAME  TestProofOffline/400/2
+    offline_proof_test.go:409: 400             back after 108s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+    offline_proof_test.go:426: 400             logins refused after the first=2 [48s 168s]  lines with the code=1 ["WhatsApp refused the login (400: unknown error). Next attempt in about 1m0s, then less often, down to once an hour."]
 === NAME  TestProofOffline/400/1
-    offline_proof_test.go:407: 400             back after 116s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
-    offline_proof_test.go:424: 400             logins refused after the first=2 [56s 176s]  lines with the code=1 ["WhatsApp refused the login (400: unknown error). Next attempt in about 1m0s, then less often, down to once an hour."]
-=== NAME  TestProofOffline/409/2
-    offline_proof_test.go:407: 409             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
-    offline_proof_test.go:424: 409             logins refused after the first=0 []  lines with the code=1 ["WhatsApp refused the login (409: client user agent was rejected). Not retrying until restarted."]
-=== NAME  TestProofOffline/ban-longer/2
-    offline_proof_test.go:407: ban-longer      didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
-    offline_proof_test.go:424: ban-longer      logins refused after the first=2 [108s 228s]  lines with the code=2 ["WhatsApp refused the login (402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books). Next attempt when the ban ends, in 1m30s." "WhatsApp refused the login (402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books). Next attempt when the ban ends, in 24h0m0s."]
-=== NAME  TestProofOffline/409/3
-    offline_proof_test.go:407: 409             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
-    offline_proof_test.go:424: 409             logins refused after the first=0 []  lines with the code=1 ["WhatsApp refused the login (409: client user agent was rejected). Not retrying until restarted."]
-=== NAME  TestProofOffline/ban-longer/3
-    offline_proof_test.go:407: ban-longer      didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
-    offline_proof_test.go:424: ban-longer      logins refused after the first=2 [99s 219s]  lines with the code=2 ["WhatsApp refused the login (402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books). Next attempt when the ban ends, in 1m30s." "WhatsApp refused the login (402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books). Next attempt when the ban ends, in 24h0m0s."]
-=== NAME  TestProofOffline/409/4
-    offline_proof_test.go:407: 409             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
-    offline_proof_test.go:424: 409             logins refused after the first=0 []  lines with the code=1 ["WhatsApp refused the login (409: client user agent was rejected). Not retrying until restarted."]
-=== NAME  TestProofOffline/ban-longer/4
-    offline_proof_test.go:407: ban-longer      didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
-    offline_proof_test.go:424: ban-longer      logins refused after the first=2 [150s 270s]  lines with the code=2 ["{\"event\":\"login_refused\",\"data\":{\"reason\":\"402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books\",\"reason_code\":402,\"retry_in\":\"1m30s\"},\"ts\":1798522370351}" "{\"event\":\"login_refused\",\"data\":{\"reason\":\"402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books\",\"reason_code\":402,\"retry_in\":\"24h0m0s\"},\"ts\":1798522639982}"]
-=== NAME  TestProofOffline/ban-longer/5
-    offline_proof_test.go:407: ban-longer      didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
-=== NAME  TestProofOffline/409/5
-    offline_proof_test.go:407: 409             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
-=== NAME  TestProofOffline/ban-longer/5
-    offline_proof_test.go:424: ban-longer      logins refused after the first=2 [141s 261s]  lines with the code=2 ["{\"event\":\"login_refused\",\"data\":{\"reason\":\"402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books\",\"reason_code\":402,\"retry_in\":\"1m30s\"},\"ts\":1798522379390}" "{\"event\":\"login_refused\",\"data\":{\"reason\":\"402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books\",\"reason_code\":402,\"retry_in\":\"24h0m0s\"},\"ts\":1798522639936}"]
-=== NAME  TestProofOffline/409/5
-    offline_proof_test.go:424: 409             logins refused after the first=0 []  lines with the code=1 ["WhatsApp refused the login (409: client user agent was rejected). Not retrying until restarted."]
-=== NAME  TestProofOffline/409/6
-    offline_proof_test.go:407: 409             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
-    offline_proof_test.go:424: 409             logins refused after the first=0 []  lines with the code=1 ["WhatsApp refused the login (409: client user agent was rejected). Not retrying until restarted."]
-=== NAME  TestProofOffline/ban-longer/6
-    offline_proof_test.go:407: ban-longer      didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
-    offline_proof_test.go:424: ban-longer      logins refused after the first=2 [132s 252s]  lines with the code=2 ["{\"event\":\"login_refused\",\"data\":{\"reason\":\"402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books\",\"reason_code\":402,\"retry_in\":\"1m30s\"},\"ts\":1798522388418}" "{\"event\":\"login_refused\",\"data\":{\"reason\":\"402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books\",\"reason_code\":402,\"retry_in\":\"24h0m0s\"},\"ts\":1798522639988}"]
+    offline_proof_test.go:409: 400             back after 117s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+    offline_proof_test.go:426: 400             logins refused after the first=2 [57s 177s]  lines with the code=1 ["WhatsApp refused the login (400: unknown error). Next attempt in about 1m0s, then less often, down to once an hour."]
+=== NAME  TestProofOffline/400/4
+    offline_proof_test.go:409: 400             back after 150s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+    offline_proof_test.go:426: 400             logins refused after the first=2 [90s 210s]  lines with the code=1 ["WhatsApp refused the login (400: unknown error). Next attempt in about 1m0s, then less often, down to once an hour."]
+=== NAME  TestProofOffline/400/5
+    offline_proof_test.go:409: 400             back after 140s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+=== NAME  TestProofOffline/400/6
+    offline_proof_test.go:409: 400             back after 132s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+=== NAME  TestProofOffline/400/5
+    offline_proof_test.go:426: 400             logins refused after the first=2 [80s 201s]  lines with the code=1 ["WhatsApp refused the login (400: unknown error). Next attempt in about 1m0s, then less often, down to once an hour."]
+=== NAME  TestProofOffline/400/6
+    offline_proof_test.go:426: 400             logins refused after the first=2 [72s 192s]  lines with the code=1 ["WhatsApp refused the login (400: unknown error). Next attempt in about 1m0s, then less often, down to once an hour."]
+=== NAME  TestProofOffline/ban-longer/1
+    offline_proof_test.go:409: ban-longer      didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:426: ban-longer      logins refused after the first=2 [117s 237s]  lines with the code=2 ["WhatsApp refused the login (402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books). Next attempt when the ban ends, in 1m30s." "WhatsApp refused the login (402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books). Next attempt when the ban ends, in 24h0m0s."]
 === NAME  TestProofOffline/409/1
-    offline_proof_test.go:407: 409             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
-    offline_proof_test.go:424: 409             logins refused after the first=0 []  lines with the code=1 ["WhatsApp refused the login (409: client user agent was rejected). Not retrying until restarted."]
---- PASS: TestProofOffline (12.75s)
-    --- PASS: TestProofOffline/send/2 (79.74s)
-    --- PASS: TestProofOffline/ban-negative/2 (79.79s)
-    --- PASS: TestProofOffline/send/5 (79.85s)
-    --- PASS: TestProofOffline/handshake/2 (79.98s)
-    --- PASS: TestProofOffline/ban-negative/1 (80.01s)
-    --- PASS: TestProofOffline/515/6 (80.03s)
-    --- PASS: TestProofOffline/handshake/5 (80.03s)
-    --- PASS: TestProofOffline/send/6 (80.08s)
-    --- PASS: TestProofOffline/515/2 (80.08s)
-    --- PASS: TestProofOffline/515/3 (80.09s)
-    --- PASS: TestProofOffline/handshake/1 (80.10s)
-    --- PASS: TestProofOffline/ban-negative/3 (80.15s)
-    --- PASS: TestProofOffline/send/3 (80.15s)
-    --- PASS: TestProofOffline/send/1 (80.19s)
-    --- PASS: TestProofOffline/handshake/4 (80.19s)
-    --- PASS: TestProofOffline/515/4 (80.24s)
-    --- PASS: TestProofOffline/send/4 (80.25s)
-    --- PASS: TestProofOffline/515/5 (80.28s)
-    --- PASS: TestProofOffline/515/1 (80.28s)
-    --- PASS: TestProofOffline/handshake/3 (80.30s)
-    --- PASS: TestProofOffline/handshake/6 (80.35s)
-    --- PASS: TestProofOffline/auto-reconnect/1 (96.55s)
-    --- PASS: TestProofOffline/auto-reconnect/2 (105.63s)
-    --- PASS: TestProofOffline/auto-reconnect/3 (114.77s)
-    --- PASS: TestProofOffline/auto-reconnect/4 (123.69s)
-    --- PASS: TestProofOffline/auto-reconnect/5 (132.75s)
-    --- PASS: TestProofOffline/ban-negative/5 (139.59s)
-    --- PASS: TestProofOffline/ban/1 (139.96s)
-    --- PASS: TestProofOffline/ban/3 (140.10s)
-    --- PASS: TestProofOffline/ban-negative/6 (140.13s)
-    --- PASS: TestProofOffline/ban-negative/4 (140.22s)
-    --- PASS: TestProofOffline/ban/2 (140.23s)
-    --- PASS: TestProofOffline/auto-reconnect/6 (141.62s)
-    --- PASS: TestProofOffline/ban/5 (199.79s)
-    --- PASS: TestProofOffline/ban/6 (200.14s)
-    --- PASS: TestProofOffline/ban/4 (200.19s)
-    --- PASS: TestProofOffline/outdated/1 (201.61s)
-    --- PASS: TestProofOffline/healthy/1 (203.45s)
-    --- PASS: TestProofOffline/outdated/2 (210.70s)
-    --- PASS: TestProofOffline/healthy/2 (212.64s)
-    --- PASS: TestProofOffline/outdated/3 (219.65s)
-    --- PASS: TestProofOffline/healthy/3 (221.65s)
-    --- PASS: TestProofOffline/outdated/4 (228.52s)
-    --- PASS: TestProofOffline/healthy/4 (230.46s)
-    --- PASS: TestProofOffline/outdated/5 (237.73s)
-    --- PASS: TestProofOffline/healthy/5 (239.65s)
-    --- PASS: TestProofOffline/outdated/6 (246.70s)
-    --- PASS: TestProofOffline/healthy/6 (248.65s)
-    --- PASS: TestProofOffline/400/2 (440.12s)
-    --- PASS: TestProofOffline/400/3 (440.31s)
-    --- PASS: TestProofOffline/400/5 (499.79s)
-    --- PASS: TestProofOffline/400/4 (500.20s)
-    --- PASS: TestProofOffline/400/6 (500.26s)
-    --- PASS: TestProofOffline/ban-longer/1 (501.51s)
-    --- PASS: TestProofOffline/400/1 (424.54s)
-    --- PASS: TestProofOffline/409/2 (510.66s)
-    --- PASS: TestProofOffline/ban-longer/2 (510.70s)
-    --- PASS: TestProofOffline/409/3 (519.49s)
-    --- PASS: TestProofOffline/ban-longer/3 (519.55s)
-    --- PASS: TestProofOffline/409/4 (528.46s)
-    --- PASS: TestProofOffline/ban-longer/4 (528.54s)
-    --- PASS: TestProofOffline/409/5 (537.59s)
-    --- PASS: TestProofOffline/ban-longer/5 (537.58s)
-    --- PASS: TestProofOffline/409/6 (546.52s)
-    --- PASS: TestProofOffline/ban-longer/6 (546.59s)
-    --- PASS: TestProofOffline/409/1 (486.34s)
+    offline_proof_test.go:409: 409             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:426: 409             logins refused after the first=0 []  lines with the code=1 ["WhatsApp refused the login (409: client user agent was rejected). Not retrying until restarted."]
+=== NAME  TestProofOffline/409/2
+    offline_proof_test.go:409: 409             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:426: 409             logins refused after the first=0 []  lines with the code=1 ["WhatsApp refused the login (409: client user agent was rejected). Not retrying until restarted."]
+=== NAME  TestProofOffline/ban-longer/2
+    offline_proof_test.go:409: ban-longer      didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:426: ban-longer      logins refused after the first=2 [108s 228s]  lines with the code=2 ["WhatsApp refused the login (402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books). Next attempt when the ban ends, in 1m30s." "WhatsApp refused the login (402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books). Next attempt when the ban ends, in 24h0m0s."]
+=== NAME  TestProofOffline/ban-longer/3
+    offline_proof_test.go:409: ban-longer      didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:426: ban-longer      logins refused after the first=2 [99s 219s]  lines with the code=2 ["WhatsApp refused the login (402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books). Next attempt when the ban ends, in 1m30s." "WhatsApp refused the login (402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books). Next attempt when the ban ends, in 24h0m0s."]
+=== NAME  TestProofOffline/409/3
+    offline_proof_test.go:409: 409             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:426: 409             logins refused after the first=0 []  lines with the code=1 ["WhatsApp refused the login (409: client user agent was rejected). Not retrying until restarted."]
+=== NAME  TestProofOffline/ban-longer/4
+    offline_proof_test.go:409: ban-longer      didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:426: ban-longer      logins refused after the first=2 [150s 270s]  lines with the code=2 ["{\"event\":\"login_refused\",\"data\":{\"reason\":\"402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books\",\"reason_code\":402,\"retry_in\":\"1m30s\"},\"ts\":1798528565871}" "{\"event\":\"login_refused\",\"data\":{\"reason\":\"402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books\",\"reason_code\":402,\"retry_in\":\"24h0m0s\"},\"ts\":1798528835500}"]
+=== NAME  TestProofOffline/409/4
+    offline_proof_test.go:409: 409             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:426: 409             logins refused after the first=0 []  lines with the code=1 ["WhatsApp refused the login (409: client user agent was rejected). Not retrying until restarted."]
+=== NAME  TestProofOffline/409/5
+    offline_proof_test.go:409: 409             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:426: 409             logins refused after the first=0 []  lines with the code=1 ["WhatsApp refused the login (409: client user agent was rejected). Not retrying until restarted."]
+=== NAME  TestProofOffline/ban-longer/5
+    offline_proof_test.go:409: ban-longer      didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:426: ban-longer      logins refused after the first=2 [140s 260s]  lines with the code=2 ["{\"event\":\"login_refused\",\"data\":{\"reason\":\"402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books\",\"reason_code\":402,\"retry_in\":\"1m30s\"},\"ts\":1798528575093}" "{\"event\":\"login_refused\",\"data\":{\"reason\":\"402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books\",\"reason_code\":402,\"retry_in\":\"24h0m0s\"},\"ts\":1798528835553}"]
+=== NAME  TestProofOffline/ban-longer/6
+    offline_proof_test.go:409: ban-longer      didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:426: ban-longer      logins refused after the first=2 [131s 251s]  lines with the code=2 ["{\"event\":\"login_refused\",\"data\":{\"reason\":\"402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books\",\"reason_code\":402,\"retry_in\":\"1m30s\"},\"ts\":1798528583895}" "{\"event\":\"login_refused\",\"data\":{\"reason\":\"402: account temporarily banned, 101: you sent too many messages to people who don't have you in their address books\",\"reason_code\":402,\"retry_in\":\"24h0m0s\"},\"ts\":1798528835387}"]
+=== NAME  TestProofOffline/409/6
+    offline_proof_test.go:409: 409             didn't come back in 180s  new connections=0  waiting message stored=0  then next send=not connected (reached the server=0)  most at once=1
+    offline_proof_test.go:426: 409             logins refused after the first=0 []  lines with the code=1 ["WhatsApp refused the login (409: client user agent was rejected). Not retrying until restarted."]
+=== NAME  TestProofOffline/send-long/5
+    offline_proof_test.go:409: send-long       back after  21s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+=== NAME  TestProofOffline/send-long/4
+    offline_proof_test.go:409: send-long       back after  30s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+=== NAME  TestProofOffline/send-long/2
+    offline_proof_test.go:409: send-long       back after  17s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+=== NAME  TestProofOffline/send-long/3
+    offline_proof_test.go:409: send-long       back after   8s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+=== NAME  TestProofOffline/send-long/1
+    offline_proof_test.go:409: send-long       back after  26s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+=== NAME  TestProofOffline/send-long/6
+    offline_proof_test.go:409: send-long       back after  11s           new connections=1  waiting message stored=1  then next send=sent (reached the server=1)  most at once=1
+--- PASS: TestProofOffline (18.78s)
+    --- PASS: TestProofOffline/ban-negative/1 (79.58s)
+    --- PASS: TestProofOffline/handshake/3 (79.72s)
+    --- PASS: TestProofOffline/send/1 (79.84s)
+    --- PASS: TestProofOffline/handshake/2 (79.90s)
+    --- PASS: TestProofOffline/515/6 (79.96s)
+    --- PASS: TestProofOffline/handshake/6 (80.01s)
+    --- PASS: TestProofOffline/515/1 (80.05s)
+    --- PASS: TestProofOffline/ban-negative/2 (80.10s)
+    --- PASS: TestProofOffline/ban-negative/3 (80.11s)
+    --- PASS: TestProofOffline/ban-overflow/2 (80.15s)
+    --- PASS: TestProofOffline/ban-overflow/3 (80.16s)
+    --- PASS: TestProofOffline/handshake/4 (80.13s)
+    --- PASS: TestProofOffline/515/3 (80.18s)
+    --- PASS: TestProofOffline/ban-overflow/1 (80.22s)
+    --- PASS: TestProofOffline/handshake/5 (80.22s)
+    --- PASS: TestProofOffline/515/2 (80.23s)
+    --- PASS: TestProofOffline/auto-reconnect/1 (96.59s)
+    --- PASS: TestProofOffline/auto-reconnect/2 (105.64s)
+    --- PASS: TestProofOffline/auto-reconnect/3 (114.55s)
+    --- PASS: TestProofOffline/auto-reconnect/4 (123.44s)
+    --- PASS: TestProofOffline/auto-reconnect/5 (132.55s)
+    --- PASS: TestProofOffline/ban-negative/4 (139.91s)
+    --- PASS: TestProofOffline/ban-negative/6 (139.95s)
+    --- PASS: TestProofOffline/ban-overflow/4 (139.97s)
+    --- PASS: TestProofOffline/ban-overflow/6 (139.99s)
+    --- PASS: TestProofOffline/ban/2 (140.02s)
+    --- PASS: TestProofOffline/ban-negative/5 (140.06s)
+    --- PASS: TestProofOffline/ban-overflow/5 (140.09s)
+    --- PASS: TestProofOffline/ban/1 (140.09s)
+    --- PASS: TestProofOffline/ban/3 (140.15s)
+    --- PASS: TestProofOffline/auto-reconnect/6 (141.51s)
+    --- PASS: TestProofOffline/515/5 (64.39s)
+    --- PASS: TestProofOffline/515/4 (64.61s)
+    --- PASS: TestProofOffline/handshake/1 (66.31s)
+    --- PASS: TestProofOffline/send/3 (66.31s)
+    --- PASS: TestProofOffline/send/4 (66.23s)
+    --- PASS: TestProofOffline/send/5 (66.26s)
+    --- PASS: TestProofOffline/send/6 (66.30s)
+    --- PASS: TestProofOffline/send/2 (66.32s)
+    --- PASS: TestProofOffline/ban/6 (199.99s)
+    --- PASS: TestProofOffline/ban/4 (200.01s)
+    --- PASS: TestProofOffline/ban/5 (200.05s)
+    --- PASS: TestProofOffline/outdated/1 (201.72s)
+    --- PASS: TestProofOffline/healthy/1 (203.26s)
+    --- PASS: TestProofOffline/healthy/2 (212.55s)
+    --- PASS: TestProofOffline/healthy/3 (221.38s)
+    --- PASS: TestProofOffline/outdated/4 (228.48s)
+    --- PASS: TestProofOffline/healthy/4 (231.62s)
+    --- PASS: TestProofOffline/outdated/5 (237.36s)
+    --- PASS: TestProofOffline/healthy/5 (239.54s)
+    --- PASS: TestProofOffline/outdated/6 (246.52s)
+    --- PASS: TestProofOffline/healthy/6 (248.10s)
+    --- PASS: TestProofOffline/outdated/2 (196.65s)
+    --- PASS: TestProofOffline/outdated/3 (205.93s)
+    --- PASS: TestProofOffline/400/3 (439.78s)
+    --- PASS: TestProofOffline/400/2 (440.08s)
+    --- PASS: TestProofOffline/400/1 (440.19s)
+    --- PASS: TestProofOffline/400/4 (499.93s)
+    --- PASS: TestProofOffline/400/5 (500.01s)
+    --- PASS: TestProofOffline/400/6 (500.02s)
+    --- PASS: TestProofOffline/ban-longer/1 (501.39s)
+    --- PASS: TestProofOffline/409/1 (501.51s)
+    --- PASS: TestProofOffline/409/2 (510.37s)
+    --- PASS: TestProofOffline/ban-longer/2 (510.46s)
+    --- PASS: TestProofOffline/ban-longer/3 (519.39s)
+    --- PASS: TestProofOffline/409/3 (519.51s)
+    --- PASS: TestProofOffline/ban-longer/4 (528.36s)
+    --- PASS: TestProofOffline/409/4 (528.54s)
+    --- PASS: TestProofOffline/409/5 (537.41s)
+    --- PASS: TestProofOffline/ban-longer/5 (537.60s)
+    --- PASS: TestProofOffline/ban-longer/6 (546.36s)
+    --- PASS: TestProofOffline/409/6 (546.39s)
+    --- PASS: TestProofOffline/send-long/5 (559.99s)
+    --- PASS: TestProofOffline/send-long/4 (560.21s)
+    --- PASS: TestProofOffline/send-long/2 (516.43s)
+    --- PASS: TestProofOffline/send-long/3 (516.47s)
+    --- PASS: TestProofOffline/send-long/1 (516.44s)
+    --- PASS: TestProofOffline/send-long/6 (546.35s)
 PASS

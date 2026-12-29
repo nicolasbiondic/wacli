@@ -2,19 +2,21 @@
 
 This backs the pull request "fix: bring sync --follow back online when a reconnect fails", from the `fix/reconnect-offline-sync` branch of this fork.
 
-Everything here is loopback: no WhatsApp account or phone took part. The branch was run at `baad18f`, and `main` at `3c79bac`.
+Everything here is loopback: no WhatsApp account or phone took part. The branch was run at `f22a975`, and `main` at `3c79bac`.
 
 A local WebSocket server stands in for WhatsApp, and `TestProofOffline` runs the `wacli` CLI against it with `sync --follow`. The CLI is built from the version under test, with the server address and its certificate key replaced. whatsmeow's own reconnect stays on, as in normal use.
 
 Each case takes sync offline in a different way. Then the server accepts connections again, with one message waiting for the account. The test waits up to 180 seconds for sync to come back, looks for that message in `wacli.db`, and runs `send text`. It also records how many connections were open at once. For a refused login it adds when each new login came, counted from the first refusal, and the lines of sync's output that have the code.
 
 - `send`: the device lookup for a `send text` fails, so sync reconnects to try again, and the server refuses that connection.
+- `send-long`: the same, but the server refuses connections for 8 minutes, longer than the 5 of `--max-reconnect`.
 - `handshake`: the server closes the first connection as its handshake ends. whatsmeow misses that close only if it comes within microseconds, so this case adds a 50 ms pause at that point.
 - `515`: the server asks for a reconnect with code 515 and refuses it for 5 seconds.
 - `auto-reconnect`: the server drops the connection and refuses new ones for 70 seconds. sync and whatsmeow both keep trying.
 - `ban`: a temporary ban that ends after 90 seconds.
 - `ban-longer`: a ban of 90 seconds, the same again, and then one of 24 hours, so sync should print two lines. Three of the six runs use `--events`.
 - `ban-negative`: a temporary ban whose end is `-1`.
+- `ban-overflow`: a temporary ban whose end, 20000000000 seconds, overflows in whatsmeow into 49 years.
 - `outdated`: the server says the client is outdated (405).
 - `409`: the server rejects the client, and gives that answer to every login for 5 minutes.
 - `400`: the same with code 400.
@@ -43,7 +45,7 @@ git clone https://github.com/openclaw/wacli
 export CGO_CFLAGS=-Wno-error=missing-braces
 git -C wacli fetch https://github.com/nicolasbiondic/wacli fix/reconnect-offline-sync
 git -C wacli worktree add ../main 3c79bac
-git -C wacli worktree add ../branch baad18f
+git -C wacli worktree add ../branch f22a975
 for v in v0.7.0 v0.21.0 v0.22.0; do git -C wacli worktree add ../$v $v; done
 git -C wacli checkout 3c79bac
 for f in offline ctrl_c; do cp ${f}_proof_test.go.txt wacli/internal/wa/${f}_proof_test.go; done
