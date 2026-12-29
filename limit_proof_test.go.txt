@@ -1,0 +1,165 @@
+package wa_test
+
+import (
+	"bufio"
+	"context"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	"github.com/coder/websocket"
+	waBinary "go.mau.fi/whatsmeow/binary"
+)
+
+// Every login gets the same refusal, without end. sync should give up when
+// --max-reconnect runs out.
+func TestProofLimit(t *testing.T) {
+	fixture := newTransportFixture(t)
+	binary := buildProofCLI(t)
+	for _, tc := range [][2]string{{"400", "2m"}, {"400", "default"}, {"503", "2m"}} {
+		code, limit := tc[0], tc[1]
+		for i := range 3 {
+			t.Run(fmt.Sprintf("%s/%s/%d", code, limit, i+1), func(t *testing.T) {
+				t.Parallel()
+				refusal := &waBinary.Node{Tag: "failure", Attrs: waBinary.Attrs{"reason": code}}
+				s := &proofServer{fixture: fixture, push: make(chan waBinary.Node, 1)}
+				server := httptest.NewServer(s)
+				defer server.CloseClientConnections()
+				r := &proofRun{t: t, s: s, binary: binary, dir: t.TempDir(), env: []string{"PROOF_SERVER=" + strings.TrimPrefix(server.URL, "http://")}}
+				pairProofStore(t, r.dir)
+				args, patience := []string{"--max-reconnect", limit}, 4*time.Minute
+				if limit == "default" {
+					args, patience = nil, 7*time.Minute
+				}
+				sync := r.startSync(args...)
+				time.Sleep(4*time.Second + time.Duration(i)*17*time.Second)
+				s.set(func() { s.refuse = refusal })
+				began := time.Now()
+				s.push <- *refusal
+				select {
+				case <-sync.ended:
+				case <-time.After(patience):
+				}
+				result := fmt.Sprintf("still running after %s", patience)
+				if !sync.running() {
+					result = fmt.Sprintf("ended after %.1fs  exit code %d  %q", sync.at.Sub(began).Seconds(), sync.cmd.ProcessState.ExitCode(), sync.lastLine())
+				}
+				sync.stop()
+				at := []string{}
+				s.set(func() {
+					for _, login := range s.refused {
+						at = append(at, fmt.Sprintf("%.0fs", login.Sub(began).Seconds()))
+					}
+				})
+				if len(at) > 5 {
+					at = append(at[:3:3], "...", at[len(at)-1])
+				}
+				logins := 0
+				s.set(func() { logins = len(s.refused) })
+				t.Logf("%s  --max-reconnect %-7s  %s  logins refused after the first=%d %v  %q", code, limit, result, logins, at, said(sync.out.String(), code))
+			})
+		}
+	}
+}
+
+// Another client takes the session over, so sync reconnects by itself, and the
+// server takes that connection but never answers its handshake. Then sync gets
+// Ctrl-C.
+func TestProofCtrlC(t *testing.T) {
+	fixture := newTransportFixture(t)
+	binary := buildProofCLI(t)
+	for i := range 3 {
+		t.Run(fmt.Sprint(i+1), func(t *testing.T) {
+			s := &proofServer{fixture: fixture, push: make(chan waBinary.Node, 1)}
+			var mu sync.Mutex
+			var start time.Time
+			trace := []string{"$ wacli sync --follow"}
+			note := func(line string) {
+				mu.Lock()
+				defer mu.Unlock()
+				trace = append(trace, fmt.Sprintf("%6.2fs  %s", time.Since(start).Seconds(), line))
+			}
+			var dials atomic.Int32
+			opened, closed := make(chan struct{}, 9), make(chan struct{}, 9)
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+				n := dials.Add(1)
+				if n == 1 {
+					s.ServeHTTP(w, req)
+					return
+				}
+				conn, err := websocket.Accept(w, req, &websocket.AcceptOptions{InsecureSkipVerify: true})
+				if err != nil {
+					return
+				}
+				defer conn.CloseNow()
+				if _, _, err := conn.Read(context.Background()); err == nil {
+					note(fmt.Sprintf("[server] connection %d: handshake received, not answered", n))
+					opened <- struct{}{}
+					_, _, _ = conn.Read(context.Background())
+				}
+				note(fmt.Sprintf("[server] connection %d: closed by sync", n))
+				closed <- struct{}{}
+			}))
+			defer server.CloseClientConnections()
+			dir := t.TempDir()
+			pairProofStore(t, dir)
+			cmd := exec.Command(binary, "--store", dir, "sync", "--follow")
+			cmd.Env = append(os.Environ(), "HOME="+dir, "WACLI_CONFIG="+filepath.Join(dir, "config.json"), "PROOF_SERVER="+strings.TrimPrefix(server.URL, "http://"))
+			r, w, err := os.Pipe()
+			if err != nil {
+				t.Fatal(err)
+			}
+			cmd.Stdout, cmd.Stderr = w, w
+			start = time.Now()
+			if err := cmd.Start(); err != nil {
+				t.Fatal(err)
+			}
+			_ = w.Close()
+			read := make(chan struct{})
+			go func() {
+				defer close(read)
+				for lines := bufio.NewScanner(r); lines.Scan(); {
+					if line := strings.TrimSpace(lines.Text()); line != "" && !strings.Contains(line, "app state") && !strings.Contains(line, "uncapped") {
+						note(line)
+					}
+				}
+			}()
+			time.Sleep(4 * time.Second)
+			note("[server] another client replaces this session")
+			s.push <- waBinary.Node{Tag: "stream:error", Content: []waBinary.Node{{Tag: "conflict", Attrs: waBinary.Attrs{"type": "replaced"}}}}
+			select {
+			case <-opened:
+			case <-time.After(30 * time.Second):
+				_ = cmd.Process.Kill()
+				t.Fatalf("sync never reconnected: %s", strings.Join(trace, "\n"))
+			}
+			time.Sleep(2 * time.Second)
+			note("^C")
+			stopped := time.Now()
+			_ = cmd.Process.Signal(os.Interrupt)
+			_ = cmd.Wait()
+			<-read
+			took := time.Since(stopped)
+			select {
+			case <-closed:
+			case <-time.After(10 * time.Second):
+				note("[server] the connection is still open")
+			}
+			note(fmt.Sprintf("exit code %d, %.2fs after Ctrl-C", cmd.ProcessState.ExitCode(), took.Seconds()))
+			before := dials.Load()
+			time.Sleep(10 * time.Second)
+			note(fmt.Sprintf("[server] new connections in the next 10s: %d", dials.Load()-before))
+			mu.Lock()
+			defer mu.Unlock()
+			t.Log("\n" + strings.Join(trace, "\n"))
+		})
+	}
+}

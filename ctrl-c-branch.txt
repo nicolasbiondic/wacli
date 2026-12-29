@@ -1,0 +1,57 @@
+=== RUN   TestProofCtrlC
+=== RUN   TestProofCtrlC/1
+    limit_proof_test.go:162: 
+        $ wacli sync --follow
+          0.16s  Connected.
+          0.16s  Offline backlog replayed (0 event(s)).
+          4.00s  [server] another client replaces this session
+          4.00s  Stream replaced.
+          4.01s  Reconnecting...
+          4.01s  [server] connection 2: handshake received, not answered
+          6.01s  ^C
+          6.01s  Shutting down (interrupt again to force quit)...
+          6.01s  [server] connection 2: closed by sync
+          6.01s  Stopping sync.
+          6.01s  warning: failed to send unavailable presence: not connected
+          6.01s  Messages stored: 0
+          6.01s  exit code 0, 0.01s after Ctrl-C
+         16.02s  [server] new connections in the next 10s: 0
+=== RUN   TestProofCtrlC/2
+    limit_proof_test.go:162: 
+        $ wacli sync --follow
+          0.15s  Connected.
+          0.15s  Offline backlog replayed (0 event(s)).
+          4.00s  [server] another client replaces this session
+          4.00s  Stream replaced.
+          4.00s  Reconnecting...
+          4.01s  [server] connection 2: handshake received, not answered
+          6.01s  ^C
+          6.01s  Shutting down (interrupt again to force quit)...
+          6.01s  [server] connection 2: closed by sync
+          6.01s  Stopping sync.
+          6.01s  warning: failed to send unavailable presence: not connected
+          6.01s  Messages stored: 0
+          6.01s  exit code 0, 0.01s after Ctrl-C
+         16.02s  [server] new connections in the next 10s: 0
+=== RUN   TestProofCtrlC/3
+    limit_proof_test.go:162: 
+        $ wacli sync --follow
+          0.15s  Connected.
+          0.15s  Offline backlog replayed (0 event(s)).
+          4.00s  [server] another client replaces this session
+          4.00s  Stream replaced.
+          4.00s  Reconnecting...
+          4.01s  [server] connection 2: handshake received, not answered
+          6.01s  ^C
+          6.01s  Shutting down (interrupt again to force quit)...
+          6.01s  [server] connection 2: closed by sync
+          6.01s  Stopping sync.
+          6.01s  warning: failed to send unavailable presence: not connected
+          6.01s  Messages stored: 0
+          6.01s  exit code 0, 0.01s after Ctrl-C
+         16.02s  [server] new connections in the next 10s: 0
+--- PASS: TestProofCtrlC (68.03s)
+    --- PASS: TestProofCtrlC/1 (16.20s)
+    --- PASS: TestProofCtrlC/2 (16.16s)
+    --- PASS: TestProofCtrlC/3 (16.16s)
+PASS

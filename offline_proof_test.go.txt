@@ -243,6 +243,39 @@ func said(out, code string) (lines []string) {
 	return lines
 }
 
+// syncProcess is a running sync --follow, with when and how it ended.
+type syncProcess struct {
+	cmd   *exec.Cmd
+	out   *bytes.Buffer
+	ended chan struct{}
+	at    time.Time
+}
+
+func (r *proofRun) startSync(args ...string) *syncProcess {
+	cmd, out := r.start(append([]string{"sync", "--follow"}, args...)...)
+	p := &syncProcess{cmd: cmd, out: out, ended: make(chan struct{})}
+	go func() { _ = cmd.Wait(); p.at = time.Now(); close(p.ended) }()
+	return p
+}
+
+// running reports whether sync is still there.
+func (p *syncProcess) running() bool {
+	select {
+	case <-p.ended:
+		return false
+	default:
+		return true
+	}
+}
+
+func (p *syncProcess) stop() { _ = p.cmd.Process.Signal(os.Interrupt); <-p.ended }
+
+// lastLine is the error sync ended with.
+func (p *syncProcess) lastLine() string {
+	lines := strings.Split(strings.TrimSpace(p.out.String()), "\n")
+	return lines[len(lines)-1]
+}
+
 type proofRun struct {
 	t      *testing.T
 	s      *proofServer
@@ -314,16 +347,15 @@ func TestProofOffline(t *testing.T) {
 				}
 				waiting := pairProofStore(t, r.dir)
 
-				args := []string{"sync", "--follow"}
+				args := strings.Fields(os.Getenv("PROOF_SYNC_ARGS"))
 				if tc.name == "ban-longer" && i > 2 {
 					args = append(args, "--events")
 				}
-				sync, syncOut := r.start(args...)
+				sync := r.startSync(args...)
 				defer func() {
-					_ = sync.Process.Signal(os.Interrupt)
-					_ = sync.Wait()
+					sync.stop()
 					if t.Failed() {
-						t.Log(syncOut.String())
+						t.Log(sync.out.String())
 					}
 				}()
 				// Each run starts at a different moment of sync's minute.
@@ -351,13 +383,15 @@ func TestProofOffline(t *testing.T) {
 				s.set(func() { s.down, s.refuse, s.waiting = false, nil, []waBinary.Node{waiting} })
 
 				back, took := 0, time.Duration(0)
-				for time.Since(since) < patience && (back == 0 || tc.name == "healthy") {
+				for time.Since(since) < patience && sync.running() && (back == 0 || tc.name == "healthy") {
 					time.Sleep(100 * time.Millisecond)
 					s.set(func() { back, took = after(s.logins, since) })
 				}
 				result := "didn't come back in 180s"
 				if back > 0 {
 					result = fmt.Sprintf("back after %3.0fs", took.Seconds())
+				} else if !sync.running() {
+					result = fmt.Sprintf("sync ended after %.0fs", sync.at.Sub(ended).Seconds())
 				} else if tc.name == "healthy" {
 					result = "stayed connected"
 				}
@@ -365,23 +399,28 @@ func TestProofOffline(t *testing.T) {
 				dials := 0
 				s.set(func() { dials, _ = after(s.dials, since) })
 				stored := replayCount(t, r.dir, "wacli.db", "SELECT count(*) FROM messages WHERE msg_id='waiting'")
-				next := r.send("next")
+				next := "not tried"
+				if sync.running() {
+					next = r.send("next")
+				}
 				s.set(func() {
 					t.Logf("%-14s  %-24s  new connections=%d  waiting message stored=%d  then next send=%s (reached the server=%d)  most at once=%d",
 						tc.name, result, dials, stored, next, s.received, s.peak)
 				})
+				if !sync.running() {
+					t.Logf("%-14s  exit code %d  %q", tc.name, sync.cmd.ProcessState.ExitCode(), sync.lastLine())
+				}
 				if tc.push == nil || tc.push.Tag != "failure" {
 					return
 				}
-				_ = sync.Process.Signal(os.Interrupt)
-				_ = sync.Wait()
+				sync.stop()
 				at := []string{}
 				s.set(func() {
 					for _, login := range s.refused {
 						at = append(at, fmt.Sprintf("%.0fs", login.Sub(ended).Seconds()))
 					}
 				})
-				lines := said(syncOut.String(), tc.push.Attrs["reason"].(string))
+				lines := said(sync.out.String(), tc.push.Attrs["reason"].(string))
 				t.Logf("%-14s  logins refused after the first=%d %v  lines with the code=%d %q", tc.name, len(at), at, len(lines), lines)
 			})
 		}

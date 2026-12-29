@@ -2,15 +2,15 @@
     stopped_reconnect_proof_test.go:102: left alone  new connections=2  reaction reached the server=1  next message=sent  incoming message stored=1
     stopped_reconnect_proof_test.go:102: Ctrl-C      new connections=0  reaction reached the server=0  next message=not connected  incoming message stored=0
     stopped_reconnect_proof_test.go:102: kill -9     new connections=0  reaction reached the server=0  next message=not connected  incoming message stored=0
---- FAIL: TestProofStoppedReconnect (197.70s)
+--- FAIL: TestProofStoppedReconnect (199.16s)
 === RUN   TestProofStoppedReconnect
     stopped_reconnect_proof_test.go:102: left alone  new connections=2  reaction reached the server=1  next message=sent  incoming message stored=1
     stopped_reconnect_proof_test.go:102: Ctrl-C      new connections=0  reaction reached the server=0  next message=not connected  incoming message stored=0
     stopped_reconnect_proof_test.go:102: kill -9     new connections=0  reaction reached the server=0  next message=not connected  incoming message stored=0
---- FAIL: TestProofStoppedReconnect (197.63s)
+--- FAIL: TestProofStoppedReconnect (198.94s)
 === RUN   TestProofStoppedReconnect
     stopped_reconnect_proof_test.go:102: left alone  new connections=2  reaction reached the server=1  next message=sent  incoming message stored=1
     stopped_reconnect_proof_test.go:102: Ctrl-C      new connections=0  reaction reached the server=0  next message=not connected  incoming message stored=0
     stopped_reconnect_proof_test.go:102: kill -9     new connections=0  reaction reached the server=0  next message=not connected  incoming message stored=0
---- FAIL: TestProofStoppedReconnect (197.90s)
+--- FAIL: TestProofStoppedReconnect (198.56s)
 FAIL
