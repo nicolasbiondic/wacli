@@ -19,57 +19,6 @@ import (
 	waBinary "go.mau.fi/whatsmeow/binary"
 )
 
-// Every login gets the same refusal, without end. sync should give up when
-// --max-reconnect runs out.
-func TestProofLimit(t *testing.T) {
-	fixture := newTransportFixture(t)
-	binary := buildProofCLI(t)
-	for _, tc := range [][2]string{{"400", "2m"}, {"400", "default"}, {"503", "2m"}} {
-		code, limit := tc[0], tc[1]
-		for i := range 3 {
-			t.Run(fmt.Sprintf("%s/%s/%d", code, limit, i+1), func(t *testing.T) {
-				t.Parallel()
-				refusal := &waBinary.Node{Tag: "failure", Attrs: waBinary.Attrs{"reason": code}}
-				s := &proofServer{fixture: fixture, push: make(chan waBinary.Node, 1)}
-				server := httptest.NewServer(s)
-				defer server.CloseClientConnections()
-				r := &proofRun{t: t, s: s, binary: binary, dir: t.TempDir(), env: []string{"PROOF_SERVER=" + strings.TrimPrefix(server.URL, "http://")}}
-				pairProofStore(t, r.dir)
-				args, patience := []string{"--max-reconnect", limit}, 4*time.Minute
-				if limit == "default" {
-					args, patience = nil, 7*time.Minute
-				}
-				sync := r.startSync(args...)
-				time.Sleep(4*time.Second + time.Duration(i)*17*time.Second)
-				s.set(func() { s.refuse = refusal })
-				began := time.Now()
-				s.push <- *refusal
-				select {
-				case <-sync.ended:
-				case <-time.After(patience):
-				}
-				result := fmt.Sprintf("still running after %s", patience)
-				if !sync.running() {
-					result = fmt.Sprintf("ended after %.1fs  exit code %d  %q", sync.at.Sub(began).Seconds(), sync.cmd.ProcessState.ExitCode(), sync.lastLine())
-				}
-				sync.stop()
-				at := []string{}
-				s.set(func() {
-					for _, login := range s.refused {
-						at = append(at, fmt.Sprintf("%.0fs", login.Sub(began).Seconds()))
-					}
-				})
-				if len(at) > 5 {
-					at = append(at[:3:3], "...", at[len(at)-1])
-				}
-				logins := 0
-				s.set(func() { logins = len(s.refused) })
-				t.Logf("%s  --max-reconnect %-7s  %s  logins refused after the first=%d %v  %q", code, limit, result, logins, at, said(sync.out.String(), code))
-			})
-		}
-	}
-}
-
 // Another client takes the session over, so sync reconnects by itself, and the
 // server takes that connection but never answers its handshake. Then sync gets
 // Ctrl-C.

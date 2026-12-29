@@ -2,7 +2,7 @@
 
 This backs the pull request "fix: bring sync --follow back online when a reconnect fails", from the `fix/reconnect-offline-sync` branch of this fork.
 
-Everything here is loopback: no WhatsApp account or phone took part. The branch was run at `19cdaf9`, and `main` at `3c79bac`.
+Everything here is loopback: no WhatsApp account or phone took part. The branch was run at `baad18f`, and `main` at `3c79bac`.
 
 A local WebSocket server stands in for WhatsApp, and `TestProofOffline` runs the `wacli` CLI against it with `sync --follow`. The CLI is built from the version under test, with the server address and its certificate key replaced. whatsmeow's own reconnect stays on, as in normal use.
 
@@ -20,15 +20,11 @@ Each case takes sync offline in a different way. Then the server accepts connect
 - `400`: the same with code 400.
 - `healthy`: nothing happens for 180 seconds.
 
-`--max-reconnect` is left at its default of 5 minutes, so on the branch sync ends before the server accepts it again in `ban-longer`, `409` and `400`. The log then has the exit code and the error. `branch-no-limit.txt` has those three with `--max-reconnect 0`.
+`--max-reconnect` is left at its default of 5 minutes. Refused logins don't count for it, so sync should still be running when the server accepts it again in `ban-longer`, `409` and `400`.
 
 In 0.21.0 and earlier, the `send text` at the end brings sync back. The test counts new connections and the waiting message before that send.
 
 Each case runs six times, starting nine seconds apart, so the outage falls at a different point of sync's one-minute check.
-
-## The limit
-
-`TestProofLimit` answers every login with a 400, without end, and waits for sync to give up: with `--max-reconnect 2m` for up to 4 minutes, and with the default of 5 minutes for up to 7. It does the same with a 503 and `2m`. The time counts from the first refusal. Three runs each.
 
 ## Ctrl-C while sync reconnects
 
@@ -47,10 +43,10 @@ git clone https://github.com/openclaw/wacli
 export CGO_CFLAGS=-Wno-error=missing-braces
 git -C wacli fetch https://github.com/nicolasbiondic/wacli fix/reconnect-offline-sync
 git -C wacli worktree add ../main 3c79bac
-git -C wacli worktree add ../branch 19cdaf9
+git -C wacli worktree add ../branch baad18f
 for v in v0.7.0 v0.21.0 v0.22.0; do git -C wacli worktree add ../$v $v; done
 git -C wacli checkout 3c79bac
-for f in offline limit; do cp ${f}_proof_test.go.txt wacli/internal/wa/${f}_proof_test.go; done
+for f in offline ctrl_c; do cp ${f}_proof_test.go.txt wacli/internal/wa/${f}_proof_test.go; done
 (cd wacli/internal/wa && go test -c -tags sqlite_fts5 -o offline.test)
 proof() {
   (export WACLI_SOURCE="$PWD/$1" PROOF_CASES="$2"; cd wacli/internal/wa && ./offline.test -test.timeout 60m -test.parallel 64 -test.v -test.run "${3:-TestProofOffline}") > "${4:-$1}.txt" 2>&1
@@ -63,9 +59,7 @@ stopped() {
 
 proof main
 proof branch
-PROOF_SYNC_ARGS="--max-reconnect 0" proof branch ban-longer,409,400 TestProofOffline branch-no-limit
 for v in main branch; do
-  proof $v "" TestProofLimit limit-$v
   proof $v "" TestProofCtrlC ctrl-c-$v
 done
 for v in v0.7.0 v0.21.0 v0.22.0; do proof $v send,515; done
