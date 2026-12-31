@@ -1,0 +1,43 @@
+"""Disposable copies of real stores: 0.31.0 -> branch -> 0.31.0 and 0.30.0. Prints counts only.
+
+BIN_DIR holds the binaries new, v0.31.0 and v0.30.0. STORES is a glob of wacli.db files, opened read-only.
+"""
+import glob, hashlib, os, secrets, shutil, sqlite3, subprocess, sys, tempfile
+BIN = os.environ["BIN_DIR"] + "/"; K = secrets.token_bytes(16); os.umask(0o077)
+def cli(b, d, *a):
+    r = subprocess.run([BIN + b, "--store", d, "--json", *a], capture_output=True, text=True, timeout=300)
+    return r.returncode == 0
+def abre(b, d, ro):
+    f = ["--read-only"] if ro else []
+    return all(cli(b, d, *f, *a) for a in (("messages", "list", "--limit", "200"), ("chats", "list", "--limit", "50"), ("messages", "search", "hola", "--limit", "20")))
+def foto(p):
+    c = sqlite3.connect(f"file:{p}?mode=ro", uri=True); r = {}
+    for (t,) in c.execute("select name from sqlite_master where type='table'"):
+        if t in ("change_state", "message_changes"): continue
+        cols = [x[1] for x in c.execute(f'pragma table_xinfo("{t}")') if x[6] == 0 and x[1] != "sent_by_ai"]
+        h = hashlib.blake2b(key=K); n = 0
+        q = ",".join(f'"{x}"' for x in cols)
+        for f in c.execute(f'select {q} from "{t}"' + (" where version<>53" if t == "schema_migrations" else "") + " order by " + ",".join(str(i + 1) for i in range(len(cols)))): h.update(repr(f).encode()); n += 1
+        r[t] = (n, h.hexdigest())
+    return r, c.execute("pragma integrity_check").fetchone()[0], len(c.execute("pragma foreign_key_check").fetchall())
+def triggers(p):
+    c = sqlite3.connect(f"file:{p}?mode=ro", uri=True); r = dict(c.execute("select name, sql from sqlite_master where type='trigger'")); c.close(); return r
+def dif(a, b): return [t for t in a if a[t] != b.get(t)]
+malo = 0
+for i, s in enumerate(sorted(glob.glob(os.environ["STORES"])), 1):
+    d = tempfile.mkdtemp(prefix="wp-"); p = d + "/wacli.db"
+    try:
+        o = sqlite3.connect(f"file:{s}?mode=ro", uri=True); n = sqlite3.connect(p); o.backup(n); n.close(); o.close()
+        ok = [abre("v0.31.0", d, False)]; base = foto(p); tb = triggers(p)
+        ok.append(abre("new", d, True)); ro = dif(base[0], foto(p)[0])
+        ok.append(abre("new", d, False)); nuevo = foto(p); cam = dif(base[0], nuevo[0])
+        c = sqlite3.connect(f"file:{p}?mode=ro", uri=True)
+        col = [x[1] for x in c.execute("pragma table_info(messages)")].count("sent_by_ai"); mk = c.execute("select count(*) from messages where sent_by_ai is not null").fetchone()[0]
+        c.close(); tn = triggers(p); otros = [t for t in tb.keys() | tn.keys() if tb.get(t) != tn.get(t)]
+        trg = otros == ["retrieval_messages_update"] and tn[otros[0]].replace("old.sent_by_ai IS NOT new.sent_by_ai OR ", "", 1) == tb[otros[0]]
+        vuelta = [(abre(v, d, True), abre(v, d, False)) for v in ("v0.31.0", "v0.30.0")]; fin = foto(p)
+        bien = all(ok) and not ro and not cam and col == 1 and mk == 0 and trg and all(all(x) for x in vuelta) and not dif(base[0], fin[0]) and fin[1] == "ok" and fin[2] == base[2]
+        malo += not bien
+        print(f"store-{i}: messages={base[0]['messages'][0]} tables={len(base[0])} | read-only changed={len(ro)} | upgrade changed={len(cam)} column={col} marked={mk} triggers_changed={len(otros)} only_adds_sent_by_ai={trg} | reopened 0.31.0 ro/rw={vuelta[0]} 0.30.0 ro/rw={vuelta[1]} changed={len(dif(base[0], fin[0]))} | integrity={fin[1]} new_fk_errors={fin[2]-base[2]} | {'PASS' if bien else 'FAIL'}", ok if not all(ok) else "", ro + cam)
+    finally: shutil.rmtree(d)
+print("result:", "FAIL" if malo else "PASS"); sys.exit(malo)

@@ -1,0 +1,6 @@
+store-1: messages=207573 tables=48 | read-only changed=0 | upgrade changed=0 column=1 marked=0 triggers_changed=1 only_adds_sent_by_ai=True | reopened 0.31.0 ro/rw=(True, True) 0.30.0 ro/rw=(True, True) changed=0 | integrity=ok new_fk_errors=0 | PASS  []
+store-2: messages=70702 tables=48 | read-only changed=0 | upgrade changed=0 column=1 marked=0 triggers_changed=1 only_adds_sent_by_ai=True | reopened 0.31.0 ro/rw=(True, True) 0.30.0 ro/rw=(True, True) changed=0 | integrity=ok new_fk_errors=0 | PASS  []
+store-3: messages=43229 tables=48 | read-only changed=0 | upgrade changed=0 column=1 marked=0 triggers_changed=1 only_adds_sent_by_ai=True | reopened 0.31.0 ro/rw=(True, True) 0.30.0 ro/rw=(True, True) changed=0 | integrity=ok new_fk_errors=0 | PASS  []
+store-4: messages=10099 tables=48 | read-only changed=0 | upgrade changed=0 column=1 marked=0 triggers_changed=1 only_adds_sent_by_ai=True | reopened 0.31.0 ro/rw=(True, True) 0.30.0 ro/rw=(True, True) changed=0 | integrity=ok new_fk_errors=0 | PASS  []
+store-5: messages=5561 tables=47 | read-only changed=0 | upgrade changed=0 column=1 marked=0 triggers_changed=1 only_adds_sent_by_ai=True | reopened 0.31.0 ro/rw=(True, True) 0.30.0 ro/rw=(True, True) changed=0 | integrity=ok new_fk_errors=0 | PASS  []
+result: PASS
