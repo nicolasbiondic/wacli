@@ -1,0 +1,73 @@
+old: wacli 0.31.0 from tag v0.31.0 (4172f54)
+new: branch ecd8e21
+
+== marked store
+-- 0.31.0 created the store; branch upgrades it
+  trigger retrieval_messages_update sha256 0a76d89c599aed16
+  trigger sent_by_ai_identity_move sha256 3aa06c07274b14f5
+  trigger sent_by_ai_purge sha256 2e05fc071f98435a
+  schema version 53, integrity ok
+  row L m-both: sent_by_ai=meta purged=False
+  row L m-move: sent_by_ai=third_party purged=False
+  row P m-both: sent_by_ai=NULL purged=False
+  row P m-plain: sent_by_ai=NULL purged=False
+  row P m-purge: sent_by_ai=meta purged=False
+  row O m-move: sent_by_ai=NULL purged=False
+-- back to 0.31.0: purge P m-purge and P m-plain
+  purge m-purge: journal -2
+  purge m-plain: journal -1
+-- 0.31.0 learns L -> P from the invented session (sync --once through a local proxy that refuses)
+  sync: failed to dial whatsapp web websocket
+  move: journal +2
+  triggers unchanged after 0.31.0 writes
+  schema version 53, integrity ok
+  row P m-both: sent_by_ai=meta purged=False
+  row P m-move: sent_by_ai=third_party purged=False
+  row P m-plain: sent_by_ai=NULL purged=True
+  row P m-purge: sent_by_ai=NULL purged=True
+  row O m-move: sent_by_ai=NULL purged=False
+-- reopen with the branch
+  schema version 53, integrity ok
+  row P m-both: sent_by_ai=meta purged=False
+  row P m-move: sent_by_ai=third_party purged=False
+  row P m-plain: sent_by_ai=NULL purged=True
+  row P m-purge: sent_by_ai=NULL purged=True
+  row O m-move: sent_by_ai=NULL purged=False
+  CLI sent_by_ai: P m-move='third_party' P m-both='meta' O m-move=None P m-purge=None
+
+== control store
+-- 0.31.0 created the store; branch upgrades it
+  trigger retrieval_messages_update sha256 0a76d89c599aed16
+  trigger sent_by_ai_identity_move sha256 3aa06c07274b14f5
+  trigger sent_by_ai_purge sha256 2e05fc071f98435a
+  schema version 53, integrity ok
+  row L m-both: sent_by_ai=NULL purged=False
+  row L m-move: sent_by_ai=NULL purged=False
+  row P m-both: sent_by_ai=NULL purged=False
+  row P m-plain: sent_by_ai=NULL purged=False
+  row P m-purge: sent_by_ai=NULL purged=False
+  row O m-move: sent_by_ai=NULL purged=False
+-- back to 0.31.0: purge P m-purge and P m-plain
+  purge m-purge: journal -1
+  purge m-plain: journal -1
+-- 0.31.0 learns L -> P from the invented session (sync --once through a local proxy that refuses)
+  sync: failed to dial whatsapp web websocket
+  move: journal +2
+  triggers unchanged after 0.31.0 writes
+  schema version 53, integrity ok
+  row P m-both: sent_by_ai=NULL purged=False
+  row P m-move: sent_by_ai=NULL purged=False
+  row P m-plain: sent_by_ai=NULL purged=True
+  row P m-purge: sent_by_ai=NULL purged=True
+  row O m-move: sent_by_ai=NULL purged=False
+-- reopen with the branch
+  schema version 53, integrity ok
+  row P m-both: sent_by_ai=NULL purged=False
+  row P m-move: sent_by_ai=NULL purged=False
+  row P m-plain: sent_by_ai=NULL purged=True
+  row P m-purge: sent_by_ai=NULL purged=True
+  row O m-move: sent_by_ai=NULL purged=False
+  CLI sent_by_ai: P m-move=None P m-both=None O m-move=None P m-purge=None
+
+change journal after marking: marked and control stores are identical: [["delete", "P", "m-purge", "", "hard_purge"], ["delete", "P", "m-plain", "", "hard_purge"], ["identity_move", "L", "m-move", "P", "identity_normalization"], ["identity_move", "L", "m-both", "P", "identity_normalization"]]
+proxy refused: CONNECT web.whatsapp.com:443 HTTP/1.1
