@@ -33,4 +33,4 @@
     CLI messages show --json moved-both: sent_by_ai=meta
     CLI messages show --json queued-scheduled: sent_by_ai=meta
     CLI messages show --json parked-scheduled: no sent_by_ai
---- PASS: TestProofRollback (128.18s)
+--- PASS: TestProofRollback (128.15s)

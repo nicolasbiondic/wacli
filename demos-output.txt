@@ -1,4 +1,4 @@
-# 62b78da fix(store): keep the AI mark when an older writer resolves a linked-ID schedule
+# 542c371 fix(sync): take the AI mark from the kept envelope and skip purged messages
 # official 0.31.0: tag v0.31.0 (4172f54)
   --- sync --follow run 1
   server -> client: <message type=text id=queued-ai-reply> with <bot biz_bot=1>
@@ -12,7 +12,7 @@
   sync --follow stopped with Ctrl+C (exit <nil>)
   client -> server: 1 delivery receipt, sent only after the row was in SQLite
   CLI messages show --json: sent_by_ai=meta
---- PASS: TestProofUnmarkedReplay (6.35s)
+--- PASS: TestProofUnmarkedReplay (6.01s)
   --- sync --follow run 1: sealed scheduled message
   server -> client: <message type=text id=queued-scheduled> with <bot biz_bot=1>
   sync --follow stopped with Ctrl+C (exit <nil>)
@@ -24,4 +24,4 @@
   sync --follow stopped with Ctrl+C (exit <nil>)
   client -> server: 1 acknowledgement, sent only after the released message was in SQLite
   CLI messages show --json: sent_by_ai=meta
---- PASS: TestProofScheduledMark (6.33s)
+--- PASS: TestProofScheduledMark (6.07s)
