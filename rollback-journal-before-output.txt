@@ -1,0 +1,25 @@
+# ecd8e21 fix(sync): keep the AI mark on scheduled messages
+# official 0.31.0: tag v0.31.0 (4172f54)
+  0.31.0 created the store: schema 52
+  branch upgraded it; seeded 100002 linked-ID rows, the first two marked meta
+  branch staged two marked schedules: schema 53, integrity ok
+    message moved-first: linked-ID rows=1, phone-number sent_by_ai=absent
+    message moved-both: linked-ID rows=1, phone-number sent_by_ai=NULL
+    schedule queued-scheduled: state=pending scheduled_messages.sent_by_ai=meta message sent_by_ai=absent
+    schedule queued-cancelme: state=pending scheduled_messages.sent_by_ai=meta message sent_by_ai=absent
+  0.31.0 sync --once: moved the linked-ID chat, released one schedule and canceled the other (26s)
+    journal keeps 99999 of 100002 move records; the first marked row's record is trimmed
+  after 0.31.0: schema 53, integrity ok
+    message moved-first: linked-ID rows=0, phone-number sent_by_ai=NULL
+    message moved-both: linked-ID rows=0, phone-number sent_by_ai=NULL
+    schedule queued-scheduled: state=released scheduled_messages.sent_by_ai=meta message sent_by_ai=NULL
+    schedule queued-cancelme: state=canceled scheduled_messages.sent_by_ai=meta message sent_by_ai=absent
+  reopened with the branch: schema 53, integrity ok
+    message moved-first: linked-ID rows=0, phone-number sent_by_ai=NULL
+    message moved-both: linked-ID rows=0, phone-number sent_by_ai=NULL
+    schedule queued-scheduled: state=released scheduled_messages.sent_by_ai=meta message sent_by_ai=NULL
+    schedule queued-cancelme: state=canceled scheduled_messages.sent_by_ai=meta message sent_by_ai=absent
+    CLI messages show --json moved-first: no sent_by_ai
+    CLI messages show --json moved-both: no sent_by_ai
+    CLI messages show --json queued-scheduled: no sent_by_ai
+--- PASS: TestProofRollback (123.05s)

@@ -1,0 +1,27 @@
+# 3cf54e2 fix(sync): apply the database size limit to late AI marks
+# official 0.31.0: tag v0.31.0 (4172f54)
+  --- sync --follow run 1
+  server -> client: <message type=text id=queued-ai-reply> with <bot biz_bot=1>
+  client -> webhook: POST ID=queued-ai-reply SentByAI=meta
+  sync --follow stopped with Ctrl+C (exit <nil>)
+  client -> server: 1 delivery receipt, sent only after the row was in SQLite
+  CLI messages show --json: sent_by_ai=meta
+  --- sync --follow run 2
+  server -> client: <message type=text id=queued-ai-reply> with no <bot>
+  client -> webhook: POST ID=queued-ai-reply SentByAI=meta
+  sync --follow stopped with Ctrl+C (exit <nil>)
+  client -> server: 1 delivery receipt, sent only after the row was in SQLite
+  CLI messages show --json: sent_by_ai=meta
+--- PASS: TestProofUnmarkedReplay (6.27s)
+  --- sync --follow run 1: sealed scheduled message
+  server -> client: <message type=text id=queued-scheduled> with <bot biz_bot=1>
+  sync --follow stopped with Ctrl+C (exit <nil>)
+  client -> server: 1 delivery receipt, sent only after the sealed copy was in SQLite
+  CLI messages show --json: not visible; webhooks so far: 0
+  --- sync --follow run 2: release
+  server -> client: <notification type=mex id=queued-reveal> with no <bot>
+  client -> webhook: POST ID=queued-scheduled SentByAI=meta
+  sync --follow stopped with Ctrl+C (exit <nil>)
+  client -> server: 1 acknowledgement, sent only after the released message was in SQLite
+  CLI messages show --json: sent_by_ai=meta
+--- PASS: TestProofScheduledMark (6.17s)

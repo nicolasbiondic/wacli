@@ -1,0 +1,47 @@
+# Runs proof_transport_test.go.txt in disposable checkouts of the branch head,
+# the previous head (control) and the v0.31.0 tag, then keeps only the
+# "proof:" lines. Synthetic data only: test pairing, invented numbers, a
+# loopback replay server and a loopback webhook receiver.
+# Usage: run.sh <wacli checkout> <branch commit> <control commit>
+set -euo pipefail
+REPO=$(cd "$1" && pwd)
+HEAD_REV=$2
+CONTROL_REV=$3
+HERE=$(cd "$(dirname "$0")" && pwd)
+W=$(mktemp -d)
+GO="env GOTOOLCHAIN=go1.27.5 CGO_CFLAGS=-Wno-error=missing-braces"
+
+cleanup() {
+	for d in head control v031; do
+		git -C "$REPO" worktree remove --force "$W/$d" || true
+	done
+	git -C "$REPO" worktree prune
+	rm -rf "$W"
+}
+trap cleanup EXIT
+rm -rf "$W"
+mkdir -p "$W"
+git -C "$REPO" worktree add -q --detach "$W/head" "$HEAD_REV"
+git -C "$REPO" worktree add -q --detach "$W/control" "$CONTROL_REV"
+git -C "$REPO" worktree add -q --detach "$W/v031" v0.31.0
+for d in head control; do
+	cp "$HERE/proof_transport_test.go.txt" "$W/$d/internal/wa/proof_transport_test.go"
+done
+
+proof() {
+	local dir=$1 run=$2 out=$3
+	(cd "$dir" && $GO PROOF_OLD_ROOT="$W/v031" go test -C internal/wa -tags sqlite_fts5 -run "$run" -v -count=1 -timeout 40m) >"$W/raw.log" 2>&1 || {
+		tail -40 "$W/raw.log"
+		exit 1
+	}
+	{
+		echo "# $(git -C "$dir" log -1 --format='%h %s')"
+		echo "# official 0.31.0: tag v0.31.0 ($(git -C "$REPO" rev-parse --short 'v0.31.0^{commit}'))"
+		grep -E 'proof: |^--- ' "$W/raw.log" | sed -E 's/^ +proof_transport_test\.go:[0-9]+: proof: /  /'
+	} >"$HERE/$out"
+}
+
+proof "$W/head" 'TestProof(Unmarked|Scheduled)' demos-output.txt
+proof "$W/head" TestProofRollback rollback-output.txt
+proof "$W/control" TestProofRollback rollback-control-output.txt
+sha256sum "$HERE/proof_transport_test.go.txt" | sed "s#  .*/#  #"
