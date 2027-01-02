@@ -2,7 +2,7 @@
 
 ## Real WhatsApp account, January 1, 2027, with `ecd8e21`
 
-A linked test device ran `ecd8e21` without extra logs. Three commits came later; they don't change how the mark is read or sent. We wrote twice to the same business. For each answer, a script compared the `sent_by_ai` column, `wacli --read-only --json messages show --chat <CHAT> --id <ID>`, and the POST that `sync --follow --webhook` sent to a receiver on the same machine. `live-run.json` has the values it read, without texts, names, numbers or message IDs.
+A linked test device ran `ecd8e21` without extra logs. Four commits came later; they don't change how the mark is read or sent. We wrote twice to the same business. For each answer, a script compared the `sent_by_ai` column, `wacli --read-only --json messages show --chat <CHAT> --id <ID>`, and the POST that `sync --follow --webhook` sent to a receiver on the same machine. `live-run.json` has the values it read, without texts, names, numbers or message IDs.
 
 | Answer (Lima time) | Phone | SQLite | `messages show` | Webhook `SentByAI` |
 |---|---|---|---|---|
@@ -26,7 +26,7 @@ A linked test device ran `903e486` plus a log of field names, without message te
 
 ## Upgrade on copies of real stores
 
-`upgrade-output.txt` is the output of `upgrade-check.py.txt`, with the branch built at `3cf54e2`, and 0.31.0 and 0.30.0 built from their tags. The script takes each store with SQLite's backup, works on the copy and deletes it. It prints counts only.
+`upgrade-output.txt` is the output of `upgrade-check.py.txt`, with the branch built at `62b78da`, and 0.31.0 and 0.30.0 built from their tags. The script takes each store with SQLite's backup, works on the copy and deletes it. It prints counts only.
 
     BIN_DIR=<folder with new, v0.31.0 and v0.30.0> STORES='<glob of wacli.db>' python3 upgrade-check.py.txt
 
@@ -34,18 +34,18 @@ It doesn't compare the change journal (`change_state`, `message_changes`), which
 
 ## The real CLI against a local server
 
-`demos-output.txt` comes from `run.sh.txt`, which runs `proof_transport_test.go.txt` with the branch at `3cf54e2`. All the data is invented. The build only changes where the CLI connects and the certificate it trusts.
+`demos-output.txt` comes from `run.sh.txt`, which runs `proof_transport_test.go.txt` with the branch at `62b78da`. All the data is invented. The build only changes where the CLI connects and the certificate it trusts.
 
 - A marked message arrives, `sync --follow` restarts, and the same message arrives again without its mark. The CLI and the webhook still say `meta`.
 - A marked scheduled message isn't visible and sends no webhook until it is released. Then both say `meta`.
 
 ## Going back to 0.31.0 with a large chat and scheduled messages
 
-The same script creates a store with 0.31.0, upgrades it with the branch and goes back to 0.31.0, which moves a chat of 100,002 messages, releases one scheduled message and cancels another. `rollback-journal-output.txt` is the run with `3cf54e2`: the marks are kept, and none is left in the waiting copies. `rollback-journal-before-output.txt` is the same run with `ecd8e21`, where they are lost.
+The same script creates a store with 0.31.0, upgrades it with the branch and goes back to 0.31.0, which moves a chat of 100,002 messages, releases one scheduled message and cancels another. A third one waits under the linked ID of a contact whose number isn't known yet: 0.31.0 learns the number, and then releases it. `rollback-journal-output.txt` is the run with `62b78da`: the marks are kept, and none is left in the waiting copies. `rollback-journal-before-output.txt` is the same run with `3cf54e2`, where only the third message loses its mark.
 
 To run it, save `run.sh.txt` as `run.sh`, next to `proof_transport_test.go.txt`:
 
-    bash run.sh <wacli checkout> 3cf54e2 ecd8e21
+    bash run.sh <wacli checkout> 62b78da 3cf54e2
 
 ## Going back to 0.31.0 with a purge and a moved chat
 

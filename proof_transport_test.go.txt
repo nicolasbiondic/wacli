@@ -140,7 +140,12 @@ func proofFollow(t *testing.T, binary, dir, webhook string, ready func()) {
 
 func proofShow(t *testing.T, binary, dir, id string) string {
 	t.Helper()
-	out, err := proofCLI(t, binary, dir, "--read-only", "--json", "messages", "show", "--chat", replayChat.String(), "--id", id)
+	return proofShowIn(t, binary, dir, replayChat, id)
+}
+
+func proofShowIn(t *testing.T, binary, dir string, chat types.JID, id string) string {
+	t.Helper()
+	out, err := proofCLI(t, binary, dir, "--read-only", "--json", "messages", "show", "--chat", chat.String(), "--id", id)
 	if err != nil {
 		return "not visible"
 	}
@@ -159,6 +164,12 @@ func proofShow(t *testing.T, binary, dir, id string) string {
 func proofSender(t *testing.T, dir string) transportPayloadSender {
 	t.Helper()
 	wa.PairedSessionStoreAt(t, filepath.Join(dir, "session.db"))
+	return proofSenderFrom(t, dir, replayChat)
+}
+
+// A second contact for an already paired session.
+func proofSenderFrom(t *testing.T, dir string, from types.JID) transportPayloadSender {
+	t.Helper()
 	a, err := app.New(app.Options{StoreDir: dir})
 	if err != nil {
 		t.Fatal(err)
@@ -167,7 +178,7 @@ func proofSender(t *testing.T, dir string) transportPayloadSender {
 	if err = a.OpenWA(); err != nil {
 		t.Fatal(err)
 	}
-	return newTransportPayloadSender(t, t.Context(), wa.RawClient(a.WA().(*wa.Client)).Store, replayChat)
+	return newTransportPayloadSender(t, t.Context(), wa.RawClient(a.WA().(*wa.Client)).Store, from)
 }
 
 func proofMarked(n waBinary.Node) waBinary.Node {
@@ -209,13 +220,18 @@ func proofSealed(t *testing.T, keyID string) (*waE2E.Message, []byte) {
 
 func proofReveal(t *testing.T, keyID string, key []byte) waBinary.Node {
 	t.Helper()
+	return proofRevealIn(t, replayChat, "queued-reveal", keyID, key)
+}
+
+func proofRevealIn(t *testing.T, chat types.JID, id, keyID string, key []byte) waBinary.Node {
+	t.Helper()
 	data, err := json.Marshal(map[string]any{"data": map[string]any{"xwa2_notify_scheduled_message_reveal": map[string]any{
-		"chat_jid": replayChat.String(), "sender_user_jid": replayChat.String(), "rkid": keyID, "rk": key, "st": time.Now().Unix(),
+		"chat_jid": chat.String(), "sender_user_jid": chat.String(), "rkid": keyID, "rk": key, "st": time.Now().Unix(),
 	}}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	return waBinary.Node{Tag: "notification", Attrs: waBinary.Attrs{"type": "mex", "from": types.ServerJID, "id": "queued-reveal", "t": time.Now().Unix()},
+	return waBinary.Node{Tag: "notification", Attrs: waBinary.Attrs{"type": "mex", "from": types.ServerJID, "id": id, "t": time.Now().Unix()},
 		Content: []waBinary.Node{{Tag: "update", Attrs: waBinary.Attrs{"op_name": "NotificationScheduledMessageReveal"}, Content: data}}}
 }
 
@@ -302,6 +318,9 @@ func TestProofRollback(t *testing.T) {
 	}
 	const rows = 100_000
 	lid := types.NewJID("1000000"+"00000042", types.HiddenUserServer)
+	// A second contact whose number the store doesn't know yet.
+	parkedLID := types.NewJID("777"+"222", types.HiddenUserServer)
+	parkedPN := types.NewJID("555123"+"0001", types.DefaultUserServer)
 	s := newReplayServer(t)
 	updated := s.buildCLI(t)
 	official := proofBuildCLI(t, s, root)
@@ -328,16 +347,30 @@ func TestProofRollback(t *testing.T) {
 		}
 		return v.String
 	}
+	knowsNumber := func() string {
+		t.Helper()
+		db, err := sql.Open("sqlite3", sqliteutil.FileURI(filepath.Join(dir, "session.db"), "mode=ro"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer db.Close()
+		var n int
+		if err := db.QueryRow(`SELECT count(*) FROM whatsmeow_lid_map WHERE lid=? AND pn=?`, parkedLID.User, parkedPN.User).Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+		return map[bool]string{true: "yes", false: "no"}[n == 1]
+	}
 	state := func(step string) {
 		t.Helper()
-		t.Logf("proof: %s: schema %s, integrity %s", step, query(`SELECT max(version) FROM schema_migrations`), query(`PRAGMA integrity_check`))
+		t.Logf("proof: %s: schema %s, integrity %s, second contact's number known: %s", step, query(`SELECT max(version) FROM schema_migrations`), query(`PRAGMA integrity_check`), knowsNumber())
 		for _, id := range []string{"moved-first", "moved-both"} {
 			t.Logf("proof:   message %s: linked-ID rows=%s, phone-number sent_by_ai=%s", id,
 				query(`SELECT count(*) FROM messages WHERE chat_jid=? AND msg_id=?`, lid.String(), id),
 				query(`SELECT coalesce((SELECT coalesce(sent_by_ai,'NULL') FROM messages WHERE chat_jid=? AND msg_id=?),'absent')`, replayChat.String(), id))
 		}
-		for _, id := range []string{"queued-scheduled", "queued-cancelme"} {
-			t.Logf("proof:   schedule %s: state=%s scheduled_messages.sent_by_ai=%s message sent_by_ai=%s", id,
+		for _, id := range []string{"queued-scheduled", "queued-cancelme", "parked-scheduled"} {
+			t.Logf("proof:   schedule %s: linked-ID rows=%s state=%s scheduled_messages.sent_by_ai=%s message sent_by_ai=%s", id,
+				query(`SELECT count(*) FROM scheduled_messages WHERE msg_id=? AND chat_jid LIKE '%@lid'`, id),
 				query(`SELECT group_concat(state) FROM scheduled_messages WHERE msg_id=?`, id),
 				query(`SELECT coalesce(group_concat(coalesce(sent_by_ai,'NULL')),'no row') FROM scheduled_messages WHERE msg_id=?`, id),
 				query(`SELECT coalesce((SELECT coalesce(sent_by_ai,'NULL') FROM messages WHERE msg_id=?),'absent')`, id))
@@ -348,6 +381,7 @@ func TestProofRollback(t *testing.T) {
 	t.Logf("proof: 0.31.0 created the store: schema %s", query(`SELECT max(version) FROM schema_migrations`))
 	cli(updated, "chats", "list")
 	send := proofSender(t, dir)
+	parkedSend := proofSenderFrom(t, dir, parkedLID)
 
 	db, err := sql.Open("sqlite3", sqliteutil.FileURI(filepath.Join(dir, "wacli.db"), "_busy_timeout=5000"))
 	if err != nil {
@@ -385,15 +419,17 @@ func TestProofRollback(t *testing.T) {
 
 	sealed, key := proofSealed(t, "fixture")
 	canceled, _ := proofSealed(t, "other")
+	parked, parkedKey := proofSealed(t, "parked")
 	at := time.Now().Add(-time.Hour)
 	s.pending = []waBinary.Node{
 		proofMarked(send("queued-scheduled", replayChat, at, "", sealed)),
 		proofMarked(send("queued-cancelme", replayChat, at, "", canceled)),
+		proofMarked(parkedSend("parked-scheduled", parkedLID, at, "", parked)),
 	}
 	attempt := s.start(&replayAttempt{dir: dir})
 	cli(updated, "sync", "--once", "--idle-exit", "2s")
 	<-attempt.done
-	state("branch staged two marked schedules")
+	state("branch staged three marked schedules, one from a contact known only by linked ID")
 
 	a, err := app.New(app.Options{StoreDir: dir})
 	if err != nil {
@@ -409,19 +445,30 @@ func TestProofRollback(t *testing.T) {
 
 	unschedule := &waE2E.Message{ProtocolMessage: &waE2E.ProtocolMessage{Type: waE2E.ProtocolMessage_MESSAGE_UNSCHEDULE.Enum(),
 		Key: &waCommon.MessageKey{RemoteJID: proto.String(replayChat.String()), ID: proto.String("queued-cancelme"), FromMe: proto.Bool(false)}}}
-	s.pending = []waBinary.Node{proofReveal(t, "fixture", key), send("queued-unschedule", replayChat, time.Now(), "", unschedule)}
+	// This message carries the contact's number, which 0.31.0 learns from it.
+	hello := parkedSend("queued-hello", parkedLID, time.Now(), "", &waE2E.Message{Conversation: proto.String("synthetic hello")})
+	hello.Attrs["sender_pn"] = parkedPN
+	s.pending = []waBinary.Node{proofReveal(t, "fixture", key), send("queued-unschedule", replayChat, time.Now(), "", unschedule), hello}
 	attempt = s.start(&replayAttempt{dir: dir})
 	start := time.Now()
 	cli(official, "sync", "--once", "--idle-exit", "2s", "--timeout", "5m")
 	<-attempt.done
-	t.Logf("proof: 0.31.0 sync --once: moved the linked-ID chat, released one schedule and canceled the other (%s)", time.Since(start).Round(time.Second))
+	t.Logf("proof: 0.31.0 sync --once 1: moved the linked-ID chat, released one schedule, canceled another and received a message carrying the second contact's number (%s)", time.Since(start).Round(time.Second))
 	t.Logf("proof:   journal keeps %s of %d move records; the first marked row's record is %s", query(`SELECT count(*) FROM message_changes WHERE operation='identity_move' AND chat_jid=?`, lid.String()), rows+2,
 		query(`SELECT CASE WHEN EXISTS(SELECT 1 FROM message_changes WHERE operation='identity_move' AND chat_jid=? AND msg_id='moved-first') THEN 'kept' ELSE 'trimmed' END`, lid.String()))
-	state("after 0.31.0")
+	state("after 0.31.0 run 1")
+
+	s.pending = []waBinary.Node{proofRevealIn(t, parkedPN, "parked-reveal", "parked", parkedKey)}
+	attempt = s.start(&replayAttempt{dir: dir})
+	cli(official, "sync", "--once", "--idle-exit", "2s", "--timeout", "5m")
+	<-attempt.done
+	t.Log("proof: 0.31.0 sync --once 2: received the reveal for the second contact, addressed by phone number")
+	state("after 0.31.0 run 2")
 
 	cli(updated, "chats", "list")
 	state("reopened with the branch")
 	for _, id := range []string{"moved-first", "moved-both", "queued-scheduled"} {
 		t.Logf("proof:   CLI messages show --json %s: %s", id, proofShow(t, updated, dir, id))
 	}
+	t.Logf("proof:   CLI messages show --json parked-scheduled: %s", proofShowIn(t, updated, dir, parkedPN, "parked-scheduled"))
 }

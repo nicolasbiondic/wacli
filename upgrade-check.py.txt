@@ -34,10 +34,10 @@ for i, s in enumerate(sorted(glob.glob(os.environ["STORES"])), 1):
         c = sqlite3.connect(f"file:{p}?mode=ro", uri=True)
         col = sum([x[1] for x in c.execute(f"pragma table_info({t})")].count("sent_by_ai") for t in ("messages", "scheduled_messages")); mk = c.execute("select count(*) from messages where sent_by_ai is not null").fetchone()[0]
         c.close(); tn = triggers(p); otros = [t for t in tb.keys() | tn.keys() if tb.get(t) != tn.get(t)]
-        J = "retrieval_messages_update"; trg = sorted(otros) == [J, "sent_by_ai_identity_move", "sent_by_ai_purge", "sent_by_ai_scheduled_retire"] and not any(t in tb for t in otros if t != J) and tn[J].replace("(old.sent_by_ai IS NOT new.sent_by_ai AND new.payload_purged_at IS NULL) OR ", "", 1) == tb[J]
+        J = "retrieval_messages_update"; trg = sorted(otros) == [J, "sent_by_ai_identity_move", "sent_by_ai_purge", "sent_by_ai_scheduled_alias", "sent_by_ai_scheduled_retire"] and not any(t in tb for t in otros if t != J) and tn[J].replace("(old.sent_by_ai IS NOT new.sent_by_ai AND new.payload_purged_at IS NULL) OR ", "", 1) == tb[J]
         vuelta = [(abre(v, d, True), abre(v, d, False)) for v in ("v0.31.0", "v0.30.0")]; fin = foto(p)
         bien = all(ok) and not ro and not cam and col == 2 and mk == 0 and trg and all(all(x) for x in vuelta) and not dif(base[0], fin[0]) and fin[1] == "ok" and fin[2] == base[2]
         malo += not bien
-        print(f"store-{i}: messages={base[0]['messages'][0]} tables={len(base[0])} | read-only changed={len(ro)} | upgrade changed={len(cam)} columns={col} marked={mk} triggers_changed={len(otros)} only_the_four_expected={trg} | reopened 0.31.0 ro/rw={vuelta[0]} 0.30.0 ro/rw={vuelta[1]} changed={len(dif(base[0], fin[0]))} | integrity={fin[1]} new_fk_errors={fin[2]-base[2]} | {'PASS' if bien else 'FAIL'}", ok if not all(ok) else "", ro + cam)
+        print(f"store-{i}: messages={base[0]['messages'][0]} tables={len(base[0])} | read-only changed={len(ro)} | upgrade changed={len(cam)} columns={col} marked={mk} triggers_changed={len(otros)} only_the_five_expected={trg} | reopened 0.31.0 ro/rw={vuelta[0]} 0.30.0 ro/rw={vuelta[1]} changed={len(dif(base[0], fin[0]))} | integrity={fin[1]} new_fk_errors={fin[2]-base[2]} | {'PASS' if bien else 'FAIL'}", ok if not all(ok) else "", ro + cam)
     finally: shutil.rmtree(d)
 print("result:", "FAIL" if malo else "PASS"); sys.exit(malo)

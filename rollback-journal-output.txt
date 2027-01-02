@@ -1,25 +1,36 @@
-# 3cf54e2 fix(sync): apply the database size limit to late AI marks
+# 62b78da fix(store): keep the AI mark when an older writer resolves a linked-ID schedule
 # official 0.31.0: tag v0.31.0 (4172f54)
   0.31.0 created the store: schema 52
   branch upgraded it; seeded 100002 linked-ID rows, the first two marked meta
-  branch staged two marked schedules: schema 53, integrity ok
+  branch staged three marked schedules, one from a contact known only by linked ID: schema 53, integrity ok, second contact's number known: no
     message moved-first: linked-ID rows=1, phone-number sent_by_ai=absent
     message moved-both: linked-ID rows=1, phone-number sent_by_ai=NULL
-    schedule queued-scheduled: state=pending scheduled_messages.sent_by_ai=meta message sent_by_ai=absent
-    schedule queued-cancelme: state=pending scheduled_messages.sent_by_ai=meta message sent_by_ai=absent
-  0.31.0 sync --once: moved the linked-ID chat, released one schedule and canceled the other (26s)
-    journal keeps 99998 of 100002 move records; the first marked row's record is trimmed
-  after 0.31.0: schema 53, integrity ok
+    schedule queued-scheduled: linked-ID rows=0 state=pending scheduled_messages.sent_by_ai=meta message sent_by_ai=absent
+    schedule queued-cancelme: linked-ID rows=0 state=pending scheduled_messages.sent_by_ai=meta message sent_by_ai=absent
+    schedule parked-scheduled: linked-ID rows=1 state=pending scheduled_messages.sent_by_ai=meta message sent_by_ai=absent
+  0.31.0 sync --once 1: moved the linked-ID chat, released one schedule, canceled another and received a message carrying the second contact's number (26s)
+    journal keeps 99997 of 100002 move records; the first marked row's record is trimmed
+  after 0.31.0 run 1: schema 53, integrity ok, second contact's number known: yes
     message moved-first: linked-ID rows=0, phone-number sent_by_ai=meta
     message moved-both: linked-ID rows=0, phone-number sent_by_ai=meta
-    schedule queued-scheduled: state=released scheduled_messages.sent_by_ai=NULL message sent_by_ai=meta
-    schedule queued-cancelme: state=canceled scheduled_messages.sent_by_ai=NULL message sent_by_ai=absent
-  reopened with the branch: schema 53, integrity ok
+    schedule queued-scheduled: linked-ID rows=0 state=released scheduled_messages.sent_by_ai=NULL message sent_by_ai=meta
+    schedule queued-cancelme: linked-ID rows=0 state=canceled scheduled_messages.sent_by_ai=NULL message sent_by_ai=absent
+    schedule parked-scheduled: linked-ID rows=1 state=pending scheduled_messages.sent_by_ai=meta message sent_by_ai=absent
+  0.31.0 sync --once 2: received the reveal for the second contact, addressed by phone number
+  after 0.31.0 run 2: schema 53, integrity ok, second contact's number known: yes
     message moved-first: linked-ID rows=0, phone-number sent_by_ai=meta
     message moved-both: linked-ID rows=0, phone-number sent_by_ai=meta
-    schedule queued-scheduled: state=released scheduled_messages.sent_by_ai=NULL message sent_by_ai=meta
-    schedule queued-cancelme: state=canceled scheduled_messages.sent_by_ai=NULL message sent_by_ai=absent
+    schedule queued-scheduled: linked-ID rows=0 state=released scheduled_messages.sent_by_ai=NULL message sent_by_ai=meta
+    schedule queued-cancelme: linked-ID rows=0 state=canceled scheduled_messages.sent_by_ai=NULL message sent_by_ai=absent
+    schedule parked-scheduled: linked-ID rows=0 state=released scheduled_messages.sent_by_ai=NULL message sent_by_ai=meta
+  reopened with the branch: schema 53, integrity ok, second contact's number known: yes
+    message moved-first: linked-ID rows=0, phone-number sent_by_ai=meta
+    message moved-both: linked-ID rows=0, phone-number sent_by_ai=meta
+    schedule queued-scheduled: linked-ID rows=0 state=released scheduled_messages.sent_by_ai=NULL message sent_by_ai=meta
+    schedule queued-cancelme: linked-ID rows=0 state=canceled scheduled_messages.sent_by_ai=NULL message sent_by_ai=absent
+    schedule parked-scheduled: linked-ID rows=0 state=released scheduled_messages.sent_by_ai=NULL message sent_by_ai=meta
     CLI messages show --json moved-first: sent_by_ai=meta
     CLI messages show --json moved-both: sent_by_ai=meta
     CLI messages show --json queued-scheduled: sent_by_ai=meta
---- PASS: TestProofRollback (122.31s)
+    CLI messages show --json parked-scheduled: sent_by_ai=meta
+--- PASS: TestProofRollback (129.01s)
