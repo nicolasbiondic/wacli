@@ -1,10 +1,25 @@
 # Evidence: a business's AI mark in wacli
 
+## Real WhatsApp account, January 1, 2027, with the current build
+
+A linked test device ran `ecd8e21`, the head of the PR, without extra logs. We wrote twice to the same business. For each answer, a script compared the `sent_by_ai` column, `wacli --read-only --json messages show --chat <CHAT> --id <ID>`, and the POST that `sync --follow --webhook` sent to a receiver on the same machine. `live-run.json` has the values it read, without texts, names, numbers or message IDs.
+
+| Answer (Lima time) | Phone | SQLite | `messages show` | Webhook `SentByAI` |
+|---|---|---|---|---|
+| 8:06 PM | AI ✨ | `meta` | `meta` | `meta` |
+| 8:10 PM, after restarting `sync --follow` | no screenshot | `meta` | `meta` | `meta` |
+
+- After the restart, `messages show` still gave `meta` for the 8:06 PM answer.
+- **History:** the business's two answers from December 31, at 4:38 PM and 5:38 PM, came in the history of two new pairings, both times as `meta`. The phone shows "AI ✨" on both.
+- The device was unlinked and its store deleted.
+
+The screenshot is `ai-mark-january-1.png`. The text of both messages is covered.
+
 ## Real WhatsApp account, December 31, 2026
 
 A linked test device ran `903e486` plus a log of field names, without message text. We wrote to a business that uses Meta's AI.
 
-- The phone showed the answer with "AI ✨" at 4:38 PM (screenshot below). The text of both messages is covered.
+- The phone showed the answer with "AI ✨" at 4:38 PM (`ai-mark-on-phone.png`). The text of both messages is covered.
 - wacli stored that same answer with `"sent_by_ai": "meta"`. It was the only answer.
 - The history that came with the pairing had 14,022 messages and no marks.
 - The test device was unlinked afterwards.
@@ -28,8 +43,8 @@ It doesn't compare the change journal (`change_state`, `message_changes`), which
 
 ## Not checked with a real account
 
-- The live answer above with the current build: CLI JSON, webhook, and a retry after restarting `sync --follow`.
 - `third_party`.
-- Meta's mark in history.
+- The same message arriving again without its mark. We can't make WhatsApp do that, so a test with a local server covers it.
 
-![WhatsApp chat where the business's answer shows AI ✨ next to the time](ai-mark-on-phone.png)
+![Terminal](ai-mark-january-1.png)
+![Terminal](ai-mark-on-phone.png)
