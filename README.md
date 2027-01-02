@@ -7,7 +7,7 @@ A linked test device ran `ecd8e21`, the head of the PR, without extra logs. We w
 | Answer (Lima time) | Phone | SQLite | `messages show` | Webhook `SentByAI` |
 |---|---|---|---|---|
 | 8:06 PM | AI ✨ | `meta` | `meta` | `meta` |
-| 8:10 PM, after restarting `sync --follow` | no screenshot | `meta` | `meta` | `meta` |
+| 8:10 PM, after restarting `sync --follow` | AI ✨ (seen, no screenshot) | `meta` | `meta` | `meta` |
 
 - After the restart, `messages show` still gave `meta` for the 8:06 PM answer.
 - **History:** the business's two answers from December 31, at 4:38 PM and 5:38 PM, came in the history of two new pairings, both times as `meta`. The phone shows "AI ✨" on both.
